@@ -35,6 +35,7 @@
 </script>
 
 <script>
+	import { botKindName } from '../../game-names.js';
 	import CountUp from '../ui/CountUp.svelte';
 	import { ComponentEvent } from '../../component-event.js';
 	import { playerColor } from '../../ui.js';
@@ -56,7 +57,7 @@
 	} = $props();
 
 	let label = $derived(
-		`${name}, ${civilization}, ${vp} VP${current ? (closing ? ', current player, ending their turn' : ', current player') : ''}`
+		`${[name, botKind && botKindName(botKind), civilization, botKind !== 'shadow' && vp + ' VP'].filter((value, index, all) => value && all.indexOf(value) === index).join(', ')}${current ? (closing ? ', current player, ending their turn' : ', current player') : ''}`
 	);
 	let tooltip = $derived(ability ? `${label}\n\n${ability}` : label);
 
@@ -91,15 +92,18 @@
 		aria-hidden="true"></i>
 	<b class="rg-player-chip--name"
 		>{name}{#if botKind}
-			<span class="rg-player-chip--bot">(Automa)</span>{/if}</b>
-	<small class="rg-player-chip--civilization"
-		><span class="rg-player-chip--civilization-name">{civilization}</span>
-		<span
-			class="rg-player-chip--score"
-			class:rg-player-chip--bump={bump}
-			><span class="rg-player-chip--separator">·</span>
-			<CountUp value={vp} /> VP</span
-		></small>
+			<span class="rg-player-chip--bot">({botKindName(botKind)})</span
+			>{/if}</b>
+	{#if botKind !== 'shadow'}<small class="rg-player-chip--civilization"
+			><span class="rg-player-chip--civilization-name"
+				>{civilization}</span>
+			<span
+				class="rg-player-chip--score"
+				class:rg-player-chip--bump={bump}
+				><span class="rg-player-chip--separator">·</span>
+				<CountUp value={vp} /> VP</span
+			></small
+		>{/if}
 </button>
 
 <style>

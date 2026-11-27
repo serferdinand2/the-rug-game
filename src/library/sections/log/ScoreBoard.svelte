@@ -61,16 +61,39 @@
 	name="ScoreBoard"
 	area="log"
 	description="The scores during play: the players by VP, the viewer marked with their colour, each with where the VP came from (VpSources) and the tiebreak values of the table's rules, worded by scoreboard() (the tallest landmark only under the current rules, then the resources).">
-	<Example label={'rows={current rules} you={1}'}>
-		<div style="width: 420px">
+	<div
+		class="comparison"
+		aria-label="Live scores workbench">
+		<section>
+			<h3>Previous layout</h3>
 			<ScoreBoard
 				rows={ROWS}
 				you={1} />
-		</div>
-	</Example>
+		</section>
+		<section>
+			<h3>Live scores · click a player</h3>
+			<ScoreBoard
+				rows={ROWS}
+				you={1}
+				collapsible />
+		</section>
+	</div>
 	<Example label={'rows={original rules: no landmark tiebreak}'}>
 		<div style="width: 420px">
 			<ScoreBoard rows={ORIGINAL} />
 		</div>
 	</Example>
 </Section>
+
+<style>
+	.comparison {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+		gap: var(--space-8);
+		max-width: 880px;
+	}
+	.comparison h3 {
+		color: var(--gold);
+		font-size: var(--font-size-base);
+	}
+</style>

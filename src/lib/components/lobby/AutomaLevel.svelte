@@ -49,7 +49,8 @@
 				title={unavailableLevels.includes(level.level)
 					? unavailableLevelReason ?? 'This level is unavailable for this expansion.'
 					: level.name}
-				class:rg-automa-level--filled={level.level <= value}
+				class:rg-automa-level--filled={level.level <= value &&
+					!unavailableLevels.includes(level.level)}
 				onclick={(event) => {
 					if (typeof onAutomaLevelChange === 'function') {
 						onAutomaLevelChange(
@@ -102,11 +103,14 @@
 	.rg-automa-level--squares button.rg-automa-level--filled {
 		background: var(--science);
 		border-color: var(--science);
-		color: var(--text);
+		color: var(--ink);
+	}
+	.rg-automa-level--squares button:not(:disabled):hover {
+		border-color: var(--gold);
 	}
 	.rg-automa-level--squares button[aria-pressed='true'] {
-		outline: var(--border) solid var(--gold);
-		outline-offset: 1px;
+		border-color: var(--gold);
+		box-shadow: inset 0 0 0 var(--border) var(--gold);
 	}
 	.rg-automa-level--squares button:disabled {
 		opacity: var(--opacity-disabled, 0.5);

@@ -124,7 +124,7 @@
 						placeholder="8-character code"
 						autocomplete="off"
 						maxlength={8}
-						error={codeError}
+						error={validCode(code) ? '' : codeError}
 						bind:value={code} />
 					<Button
 						type="submit"

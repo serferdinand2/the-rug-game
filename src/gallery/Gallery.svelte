@@ -3,19 +3,21 @@
 	import CardEntry from './CardEntry.svelte';
 	import Tooltip from '../lib/components/ui/Tooltip.svelte';
 	import {
-		CARD_GROUPS,
+		FACE_WIDTH,
 		GALLERY_EXPANSIONS,
 		GALLERY_GROUPS,
 		galleryAssets,
 		groupCount,
 	} from './gallery-data.js';
 
-	let group = $state('civ');
+	let group = $state('cards');
 	let expansion = $state('all');
 	let query = $state('');
 	let limit = $state(48);
 	const matches = $derived(galleryAssets({ group, expansion, query }));
-	const visible = $derived(matches.slice(0, limit));
+	const visible = $derived(
+		group === 'all' ? matches.slice(0, limit) : matches
+	);
 	const sections = $derived(
 		GALLERY_GROUPS.flatMap((kind) =>
 			GALLERY_EXPANSIONS.map((edition) => ({
@@ -64,6 +66,9 @@
 			<h1>Card gallery</h1>
 			<p>Cards and artwork from the game catalog</p>
 		</div>
+		<a
+			class="rg-gallery__back"
+			href="/cards.html?workbench">Card layout workbench →</a>
 	</header>
 	<main class="rg-gallery__main">
 		<div class="rg-gallery__tools">
@@ -94,6 +99,10 @@
 			aria-label="Asset types">
 			<button
 				type="button"
+				class:active={group === 'cards'}
+				onclick={() => chooseGroup('cards')}>All cards</button>
+			<button
+				type="button"
 				class:active={group === 'all'}
 				onclick={() => chooseGroup('all')}>All types</button>
 			{#each GALLERY_GROUPS as kind (kind.id)}
@@ -108,9 +117,11 @@
 			Showing {visible.length} of {matches.length}
 			{group === 'all'
 				? 'catalog items'
-				: GALLERY_GROUPS.find(
-						(kind) => kind.id === group
-					)?.label.toLowerCase()}
+				: group === 'cards'
+					? 'cards'
+					: GALLERY_GROUPS.find(
+							(kind) => kind.id === group
+						)?.label.toLowerCase()}
 		</p>
 		{#if matches.length === 0}
 			<p class="rg-gallery__empty">
@@ -127,7 +138,7 @@
 					</h2>
 					<div
 						class="rg-gallery__cards"
-						style={`--card-col:${CARD_GROUPS.includes(section.assets[0].group) && ['civ', 'tech'].includes(section.assets[0].group) ? '425px' : '319px'}`}>
+						style={`--card-col:${(FACE_WIDTH[section.assets[0].group] ?? 319) + 'px'}`}>
 						{#each section.assets as asset (asset.id)}<CardEntry
 								{asset} />{/each}
 					</div>

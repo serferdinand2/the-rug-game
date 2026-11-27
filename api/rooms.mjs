@@ -2,6 +2,7 @@
 import {
 	askedSeats,
 	openDecisions,
+	checkBotOptions,
 	checkOptions,
 	createGame,
 	declineOnly,
@@ -391,6 +392,7 @@ export function createRoom(code, person, options, now) {
 		{ version: 'current', expansions: [], variants: [], level: null },
 		options
 	);
+	checkBotOptions(settled.options, []);
 	return {
 		code,
 		...settled,
@@ -434,11 +436,7 @@ export function configure(room, personId, changes) {
 	}
 	const seats =
 		selections === undefined ? room.seats : replaceBots(room, selections);
-	if (seats.some((seat) => seat.kind) && options.expansions.length > 0) {
-		throw new PlayerError(
-			'Automa and Shadow Empire currently support only the base game (no arts track, R59).'
-		);
-	}
+	checkBotOptions(options, seats);
 	if (mode !== room.mode) {
 		if (room.game) {
 			throw new PlayerError('Start a new table to change the mode.');

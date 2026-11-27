@@ -37,6 +37,7 @@
 	 */
 	/**
 	 * @typedef {Object} CardRewardColumnsOwnProps
+	 * @property {boolean} [previousLayout] - Show the original unconnected tracks in the workbench comparison.
 	 * @property {'beside' | 'inside'} [kind='beside'] - Benefits beside the squares, or inside them
 	 * @property {readonly (CardRewardColumn | CardRewardTrack)[]} columns - `CardRewardColumn`s beside, `CardRewardTrack`s inside
 	 * @property {import('../../ui.js').Seat} [seat] - Whose tokens climb the columns inside, for their colour
@@ -59,6 +60,7 @@
 </script>
 
 <script>
+	import CardText from './CardText.svelte';
 	import CardResource from './CardResource.svelte';
 	import CardSlot from './CardSlot.svelte';
 	import PlayerToken from './PlayerToken.svelte';
@@ -67,6 +69,7 @@
 	/** @type {CardRewardColumnsProps} */
 	let {
 		kind = 'beside',
+		previousLayout = false,
 		columns,
 		seat,
 		choices = [],
@@ -74,6 +77,7 @@
 		onCardRewardColumnsPick,
 		...attr
 	} = $props();
+	const routed = $derived(kind === 'inside' && !previousLayout);
 	const uid = $props.id();
 	const besides = $derived(
 		kind === 'beside' ? /** @type {CardRewardColumn[]} */ (columns) : []
@@ -101,6 +105,7 @@
 
 <div
 	{...attr}
+	class:routed
 	class="rg-card-reward-columns rg-card-reward-columns--{kind} {attr.class ??
 		''}">
 	{#each besides as column, index (index)}
@@ -110,8 +115,8 @@
 			<h4
 				class="rg-card-reward-columns--title"
 				id="{uid}-{index}">
-				{column.title}{#if column.note}
-					<small>{column.note}</small>{/if}
+				<CardText text={column.title} />{#if column.note}
+					<small><CardText text={column.note} /></small>{/if}
 			</h4>
 			<ol class="rg-card-reward-columns--rows">
 				{#each column.rows as row, place (place)}
@@ -133,9 +138,10 @@
 								>+ <CardResource symbol={row.gain} /></span
 							>{:else}<span
 								class="rg-card-reward-columns--benefit"
-								>{row.text}{#if row.keep}{' '}<span
+								><CardText
+									text={row.text} />{#if row.keep}{' '}<span
 										class="rg-card-reward-columns--keep"
-										>{row.keep}</span
+										><CardText text={row.keep} /></span
 									>{' '}{row.after}{/if}</span
 							>{/if}
 					</li>
@@ -143,6 +149,15 @@
 			</ol>
 		</section>
 	{/each}
+	{#if routed && tracks.length}
+		<div
+			class="levels"
+			aria-label="Levels from top to bottom">
+			{#each tracks[0].cells as _, index}<span
+					>Level {tracks[0].cells.length - index}</span
+				>{/each}<span>Start</span>
+		</div>
+	{/if}
 	{#each tracks as track (track.id)}
 		<div
 			class="rg-card-reward-columns--track"
@@ -162,8 +177,14 @@
 							{seat}
 							color="blue"
 							class="rg-card-reward-columns--token"
-							decorative />{/if}</CardSlot
-				>{/each}<CardSlot
+							decorative />{/if}</CardSlot>
+				{#if routed}<svg
+						class="route-arrow"
+						viewBox="0 0 14 16"
+						aria-hidden="true"
+						><path d="M7 16V1.5M2 6.5l5-5 5 5" /></svg
+					>{/if}
+			{/each}<CardSlot
 				size={62}
 				class="rg-card-reward-columns--start"
 				>{#if !track.moved}<PlayerToken
@@ -186,6 +207,48 @@
 		grid-template-columns: repeat(3, 1fr);
 		gap: 0;
 		margin: 2px 12px 12px;
+	}
+	.routed {
+		grid-template-columns: auto repeat(3, minmax(0, 1fr));
+	}
+	.levels {
+		display: grid;
+		grid-auto-rows: 75px;
+		row-gap: 16px;
+		padding-right: var(--space-5);
+		border-right: 1px solid var(--line-soft);
+		color: var(--muted);
+		font: var(--weight-bold) var(--font-size-2xs) / 1.2 var(--font-body);
+	}
+	.levels span {
+		align-self: center;
+	}
+	.levels span:last-child {
+		align-self: start;
+		height: 62px;
+		display: grid;
+		align-items: center;
+	}
+	.routed .rg-card-reward-columns--track {
+		grid-auto-rows: max-content;
+		align-content: start;
+		gap: 0;
+		border: 0;
+		padding: 0;
+	}
+	.routed
+		.rg-card-reward-columns--track
+		:global(.rg-card-reward-columns--start) {
+		margin-top: 0;
+	}
+	.route-arrow {
+		display: block;
+		width: 14px;
+		height: 16px;
+		fill: none;
+		stroke: var(--line-strong);
+		stroke-width: 2;
+		pointer-events: none;
 	}
 	.rg-card-reward-columns--column {
 		display: flex;

@@ -47,6 +47,7 @@
 </script>
 
 <script>
+	import CardText from './CardText.svelte';
 	import CardResource from './CardResource.svelte';
 	import CardSlot from './CardSlot.svelte';
 	import PlayerToken from './PlayerToken.svelte';
@@ -125,7 +126,8 @@
 								class="rg-card-placement-rows--piece rg-card-placement-rows--large rg-card-placement-rows--played"
 								src={item.placed}
 								alt="" />{/if}{/if}</CardSlot
-				><span class="rg-card-placement-rows--name">{item.name}</span
+				><span class="rg-card-placement-rows--name"
+					><CardText text={item.name} /></span
 				>{#if item.gain}<span class="rg-card-placement-rows--gain"
 						>+<CardResource symbol={item.gain} /></span
 					>{/if}
@@ -184,7 +186,7 @@
 						color="blue"
 						decorative
 						class="rg-card-placement-rows--token" /></CardSlot
-				><span>{item.name}</span>
+				><span><CardText text={item.name} /></span>
 			</div>
 		{/each}
 	</div>
@@ -209,7 +211,7 @@
 						class="rg-card-placement-rows--fill"
 						src={item.picture}
 						alt="" /></CardSlot
-				><span>{item.name}</span>
+				><span><CardText text={item.name} /></span>
 			</li>
 		{/each}
 	</ol>
@@ -411,6 +413,7 @@
 		margin: 4px 12px 12px;
 	}
 	.rg-card-placement-rows--track {
+		container-type: inline-size;
 		display: grid;
 		justify-items: center;
 		gap: 5px;

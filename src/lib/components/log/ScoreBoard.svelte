@@ -4,6 +4,7 @@
 	 * Properties of the ScoreBoard component itself.
 	 * @typedef {Object} ScoreBoardOwnProps
 	 * @property {import('../../results.js').ScoreRow[]} rows - Best first, from scoreboard(game)
+	 * @property {boolean} [collapsible] - Show each player’s score breakdown on demand.
 	 * @property {number | null} [you=null] - The viewer's seat, marked with their colour
 	 */
 
@@ -22,7 +23,9 @@
 	import VpSources from '../results/VpSources.svelte';
 
 	/** @type {ScoreBoardProps} */
-	let { rows, you = null, ...attr } = $props();
+	let { rows, you = null, collapsible = false, ...attr } = $props();
+	let open = $state(/** @type {number|null} */ (null));
+	const uid = $props.id();
 </script>
 
 <ol
@@ -41,28 +44,57 @@
 					size={24}
 					decorative />
 				<span class="rg-score-board--who">
-					<b>{row.name}</b>
+					{#if collapsible}<button
+							type="button"
+							class="disclose"
+							aria-expanded={open === row.seat}
+							aria-controls={uid + '-' + row.seat}
+							onclick={() =>
+								(open = open === row.seat ? null : row.seat)}
+							>{row.name}
+							<span aria-hidden="true"
+								>{open === row.seat ? '▴' : '▾'}</span
+							></button
+						>{:else}<b>{row.name}</b>{/if}
 					{#if row.civ}
 						<span class="rg-score-board--civ">{row.civ}</span>
 					{/if}
 				</span>
 				<strong class="rg-score-board--vp">{row.vp} VP</strong>
 			</div>
-			{#if row.sources.length}
-				<div class="rg-score-board--sources">
-					<VpSources sources={row.sources} />
-				</div>
-			{/if}
-			<p class="rg-score-board--ties">
-				{#each row.tiebreak as part, index (index)}{#if part.landmark}<span
-							class="rg-score-board--landmark">{part.text}</span
-						>{:else}{part.text}{/if}{/each}
-			</p>
+			<div
+				id={uid + '-' + row.seat}
+				hidden={collapsible && open !== row.seat}>
+				{#if row.sources.length}
+					<div class="rg-score-board--sources">
+						<VpSources sources={row.sources} />
+					</div>
+				{/if}
+				<p class="rg-score-board--ties">
+					{#each row.tiebreak as part, index (index)}{#if part.landmark}<span
+								class="rg-score-board--landmark"
+								>{part.text}</span
+							>{:else}{part.text}{/if}{/each}
+				</p>
+			</div>
 		</li>
 	{/each}
 </ol>
 
 <style>
+	.disclose {
+		align-self: flex-start;
+		background: none;
+		border: 0;
+		padding: 0;
+		color: inherit;
+		font: inherit;
+		font-weight: var(--weight-bold);
+		text-align: left;
+	}
+	.disclose span {
+		color: var(--gold);
+	}
 	.rg-score-board {
 		display: flex;
 		flex-direction: column;

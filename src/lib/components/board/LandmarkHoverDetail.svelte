@@ -3,6 +3,7 @@
 	/**
 	 * @typedef {Object} LandmarkHoverDetailOwnProps
 	 * @property {string} id - A landmark catalog slug, such as 'lighthouse'.
+	 * @property {boolean} [standalone=false] - Omit the separator when this is the full tooltip
 	 * @typedef {LandmarkHoverDetailOwnProps & import('svelte/elements').HTMLAttributes<HTMLDivElement>} LandmarkHoverDetailProps
 	 * @example <LandmarkHoverDetail id="lighthouse" />
 	 */
@@ -15,7 +16,7 @@
 	import '../../../styles/landmark-card.css';
 
 	/** @type {LandmarkHoverDetailProps} */
-	let { id, ...attr } = $props();
+	let { id, standalone = false, ...attr } = $props();
 
 	const landmark = $derived(LANDMARKS.find((item) => item.id === id));
 </script>
@@ -24,6 +25,7 @@
 	<div
 		{...attr}
 		class="rg-landmark-hover-detail {attr.class ?? ''}"
+		class:rg-landmark-hover-detail--standalone={standalone}
 		data-landmark-detail={landmark.id}>
 		<img
 			class="rg-landmark-hover-detail--art"
@@ -65,6 +67,12 @@
 		height: 44px;
 		object-fit: contain;
 		image-rendering: pixelated;
+	}
+
+	.rg-landmark-hover-detail--standalone {
+		margin-top: 0;
+		padding-top: 0;
+		border-top: 0;
 	}
 
 	.rg-landmark-hover-detail--name {

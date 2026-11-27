@@ -117,29 +117,7 @@ export function playerCards(view, viewer, host) {
 		)
 		.map((/** @type {any} */ seat) => {
 			if (seat.kind !== 'player') {
-				return {
-					seat: seat.seat,
-					name: seat.name,
-					vp: seat.vp,
-					botKind: seat.kind,
-					civilization: botCivilization(seat),
-					tracks: Object.fromEntries(
-						boardTracks(view)
-							.filter((track) => seat.tracks[track]?.length > 0)
-							.map((track) => [
-								track,
-								spacesAdvanced(seat, track),
-							])
-					),
-					landmarks: seat.landmarks?.length ?? 0,
-					territories: controlledTerritories(view, seat.seat).length,
-					incomeTurns: seat.incomeTurns,
-					favouriteTrack: seat.favouriteTrack,
-					huckstersPool: seat.huckstersPool,
-					faceUpCharms: seat.faceUpCharms,
-					trendyTrack: seat.trendyTrack,
-					finished: seat.finished,
-				};
+				return botCardFacts(view, seat);
 			}
 			const summary =
 				/** @type {import('../overview.js').SelfSummary} */ (
@@ -188,4 +166,32 @@ function landTerrains(view, player, hexes) {
 	return TERRAINS.filter(
 		(terrain) => terrain.id !== 'sea' && shown.has(terrain.id)
 	).map((terrain) => terrain.name);
+}
+
+/** Public facts shown for a bot in the player area and the full overview.
+ * @param {any} view
+ * @param {any} seat
+ * @returns {BotPlayerCardFacts}
+ */
+export function botCardFacts(view, seat) {
+	return {
+		seat: seat.seat,
+		name: seat.name,
+		vp: seat.vp,
+		botKind: seat.kind,
+		civilization: botCivilization(seat),
+		tracks: Object.fromEntries(
+			boardTracks(view)
+				.filter((track) => seat.tracks[track]?.length > 0)
+				.map((track) => [track, spacesAdvanced(seat, track)])
+		),
+		landmarks: seat.landmarks?.length ?? 0,
+		territories: controlledTerritories(view, seat.seat).length,
+		incomeTurns: seat.incomeTurns,
+		favouriteTrack: seat.favouriteTrack,
+		huckstersPool: seat.huckstersPool,
+		faceUpCharms: seat.faceUpCharms,
+		trendyTrack: seat.trendyTrack,
+		finished: seat.finished,
+	};
 }

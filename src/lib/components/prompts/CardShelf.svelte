@@ -27,6 +27,7 @@
 </script>
 
 <script>
+	import CardText from '../player/CardText.svelte';
 	import CapitalMatFace from '../player/CapitalMatFace.svelte';
 	import TerritoryTile from '../player/TerritoryTile.svelte';
 	import CardFan from '../player/CardFan.svelte';
@@ -230,7 +231,9 @@
 						title={face.title}
 						artwork={face.artwork}
 						aria-hidden="true">
-						{#snippet effects()}<p>{face.text}</p>{/snippet}
+						{#snippet effects()}<p>
+								<CardText text={face.text} />
+							</p>{/snippet}
 					</MasterpieceCard>
 					{#if face.owner}
 						<b

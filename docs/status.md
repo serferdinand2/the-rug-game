@@ -2,7 +2,7 @@
 
 **#71, local work (2026-11-11):** The decision footer uses the same public source display as the prompt instead of repeating its question. Income footers keep their step, while minimized choices retain the question and restore button. The TurnBar gallery shows the decision state for the owner's review; this work has not been merged or closed.
 
-**#34, #38 and #41, local work (updated 2026-11-13):** #34 is closed for the two verified Plans & Ploys Automa civilizations, Equalizers and Hucksters; R46–R47 still exclude Iconoclasts and Trailblazers because their favourite-track icons are unknown. Their scripted full-game tests pass in `tests/engine-automa-pp-playthrough.test.mjs`. #38 is closed for verified Arts & Architecture bot play without the arts track: Influencers, Hucksters when Plans & Ploys is on, A&A income adjustments for levels 1–3 and Twin Impact. Level 4 stays unavailable under R57. #41 now supports the three Fantasies & Futures Automa civilizations; 12 scripted full games cover F&F alone and with each other expansion combination. These changes are local and not pushed. Bot games with the arts track remain blocked by research issue [#186](https://github.com/serferdinand2/the-rug-game/issues/186); do not guess those rules. The arts-track symbol component shows the owner's requested create, inspire, income-building and broadcast symbols.
+**#34, #38 and #41 (updated 2026-11-19):** #34 is closed for the two verified Plans & Ploys Automa civilizations, Equalizers and Hucksters; R46–R47 still exclude Iconoclasts and Trailblazers because their favourite-track icons are unknown. Their scripted full-game tests pass in `tests/engine-automa-pp-playthrough.test.mjs`. #38 is closed for verified Arts & Architecture bot play without the arts track: Influencers, Hucksters when Plans & Ploys is on, A&A income adjustments for levels 1–3 and Twin Impact. Level 4 stays unavailable under R57. #41 now supports the three Fantasies & Futures Automa civilizations; 12 scripted full games cover F&F alone and with each other expansion combination. The engine changes merged into main in PR #187. Bot games with the arts track remain blocked by research issue [#186](https://github.com/serferdinand2/the-rug-game/issues/186); do not guess those rules. The arts-track symbol component shows the owner's requested create, inspire, income-building and broadcast symbols.
 
 The only record of the project's progress (owner, 2026-10-28): what is done and what comes next, then issue by issue what each issue built, the calls to revisit after playing, and what it handed on to later issues. CLAUDE.md links here and holds no progress of its own. Claude and Codex both update this file whenever an issue lands or a milestone moves: the summary below and the issue's entry (see CLAUDE.md and AGENTS.md).
 
@@ -67,6 +67,10 @@ On 2026-10-31, landmark-granting technology cards gained the same shared gray to
   - #45 Check R12 (landmark heights) and R39 (decision-card arrows) against the physical box. This is the owner's job, and it blocks nothing.
   - The cosmetic boards wait in #51 until the core features are done.
 - **Everything else is blocked** until earlier issues close (see [Working on issues](../CLAUDE.md#working-on-issues)).
+
+## Expansion bot lobby follow-up (2026-11-19)
+
+PR #187 merged the expansion bot engine work into main. The local lobby follow-up removes the obsolete base-game-only check at the table API, shares the engine's compatibility rules, and turns off the optional science die when the arts track is left out. The arts track with bots remains blocked by #186.
 
 ## Calls to revisit after playing
 

@@ -262,46 +262,44 @@ export function checkOptions({
 			`The variant "${variant?.name}" needs the arts track.`
 		);
 	}
-	if (
-		variants.includes('twin-impact') &&
-		participants !== undefined &&
-		!checkParticipants(participants).some((seat) => seat.kind === 'shadow')
-	) {
-		throw new PlayerError(
-			'Twin Impact requires a Shadow Empire seat.'
-		);
-	}
 	if (variants.includes('twin-impact') && artsTrackOn(expansions, variants)) {
 		throw new PlayerError(
 			'Twin Impact with the arts track is unavailable until the A&A Automa research is complete (#186). Choose the no-arts-track variant.'
 		);
 	}
 	if (participants !== undefined) {
-		const seats = checkParticipants(participants);
-		if (seats.some((s) => s.kind !== 'player')) {
-			if (artsTrackOn(expansions, variants)) {
-				throw new PlayerError(
-					'Automa and Shadow Empire cannot use the arts track until the A&A Automa research is complete (#186). Choose the no-arts-track variant.'
-				);
-			}
-			if (expansions.some((expansion) => !['pp', 'aa', 'ff'].includes(expansion))) {
-				throw new PlayerError(
-					'Automa and Shadow Empire currently support the base game, Plans & Ploys, Arts & Architecture without its arts track, and Fantasies & Futures.'
-				);
-			}
-			if (
-				expansions.includes('aa') &&
-				seats.some(
-					(seat) =>
-						seat.kind === 'automa' &&
-						(seat.level ?? 2) === 4
-				)
-			) {
-				throw new PlayerError(
-					'Automa level 4 is unavailable with Arts & Architecture because its income card has not been verified (R57). Choose another level.'
-				);
-			}
-		}
+		checkBotOptions({ expansions, variants }, checkParticipants(participants));
+	}
+}
+
+/**
+ * Checks bot compatibility with validated table options, even while the lobby is still filling seats.
+ * @param {{ expansions: readonly string[], variants: readonly string[] }} options
+ * @param {readonly { kind?: string, level?: number }[]} seats
+ */
+export function checkBotOptions({ expansions, variants }, seats) {
+	const hasShadow = seats.some((seat) => seat.kind === 'shadow');
+	const automa = seats.find((seat) => seat.kind === 'automa');
+	if (variants.includes('twin-impact') && !hasShadow) {
+		throw new PlayerError('Twin Impact requires a Shadow Empire seat.');
+	}
+	if (!hasShadow && !automa) {
+		return;
+	}
+	if (artsTrackOn(expansions, variants)) {
+		throw new PlayerError(
+			'Automa and Shadow Empire cannot use the arts track until the A&A Automa research is complete (#186). Choose the no-arts-track variant.'
+		);
+	}
+	if (expansions.some((expansion) => !['pp', 'aa', 'ff'].includes(expansion))) {
+		throw new PlayerError(
+			'Automa and Shadow Empire currently support the base game, Plans & Ploys, Arts & Architecture without its arts track, and Fantasies & Futures.'
+		);
+	}
+	if (expansions.includes('aa') && automa?.level === 4) {
+		throw new PlayerError(
+			'Automa level 4 is unavailable with Arts & Architecture because its income card has not been verified (R57). Choose another level.'
+		);
 	}
 }
 

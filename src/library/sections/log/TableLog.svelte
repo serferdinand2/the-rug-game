@@ -2,10 +2,11 @@
 <script>
 	import Button from '../../../lib/components/ui/Button.svelte';
 	import TableLog from '../../../lib/components/log/TableLog.svelte';
+	import { logEntries } from '../../../lib/log.js';
 	import Example from '../../Example.svelte';
 	import Section from '../../Section.svelte';
 
-	/** @type {import('../../../lib/components/log/TableLog.svelte').TableLogEntry[]} */
+	/** @type {import('../../../lib/log.js').LogEntry[]} */
 	const ENTRIES = [
 		{
 			seq: 1,
@@ -54,6 +55,20 @@
 		},
 	];
 
+	const previewEntries = logEntries([
+		{ type: 'techInvented', player: 1, seq: 1, card: 'stock-market' },
+		{ type: 'landmarkGained', player: 1, seq: 2, landmark: 'stock-market' },
+		{ type: 'landmarkCardKept', player: 1, seq: 3, card: 'skyscraper' },
+		{ type: 'tapestryPlayed', player: 1, seq: 4, card: 'monarchy' },
+		{
+			type: 'tilesGained',
+			player: 1,
+			seq: 5,
+			stack: 'territory',
+			tiles: [1, 2],
+		},
+	]);
+
 	/** The arriving example's lines (#175): new ones come in as they are added. */
 	let arriving = $state([...ENTRIES]);
 </script>
@@ -71,6 +86,12 @@
 	<Example label={'entries={[]}'}>
 		<div style="width: 420px">
 			<TableLog entries={[]} />
+		</div>
+	</Example>
+	<Example
+		label="Hover or focus a name to inspect the exact card, landmark or tile">
+		<div style="width: 420px">
+			<TableLog entries={previewEntries} />
 		</div>
 	</Example>
 	<Example

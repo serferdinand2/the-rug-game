@@ -44,6 +44,7 @@
 </script>
 
 <script>
+	import { botKindName } from '../../game-names.js';
 	import Badge from '../ui/Badge.svelte';
 	import Button from '../ui/Button.svelte';
 	import TextInput from '../ui/TextInput.svelte';
@@ -262,7 +263,7 @@
 		</div>
 		<span class="rg-seat-card--name">{name}</span>
 		{#if botKind}<span class="rg-seat-card--bot-label"
-				>({botKind === 'shadow' ? 'Shadow Empire' : 'Automa'})</span
+				>({botKindName(botKind)})</span
 			>{/if}
 		{#if !showCivilization}
 			<!-- Civilizations are dealt once the game starts. -->

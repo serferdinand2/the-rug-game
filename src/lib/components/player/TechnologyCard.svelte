@@ -17,6 +17,7 @@
 </script>
 
 <script>
+	import CardText from './CardText.svelte';
 	import CardBand from './CardBand.svelte';
 	import CardEdition from './CardEdition.svelte';
 	import { techCardData } from '../../cards/game-cards.js';
@@ -65,7 +66,7 @@
 							>Square · top row{card.singleUse
 								? ' · single use'
 								: ''}</small>
-						<p>{card.square}</p>
+						<p><CardText text={card.square} /></p>
 					</div>
 				</div>
 				<div class="rg-tech-layout--effect">
@@ -74,7 +75,7 @@
 						aria-label="Circle benefit"></span>
 					<div>
 						<small>Circle · middle row</small>
-						<p>{card.circle}</p>
+						<p><CardText text={card.circle} /></p>
 					</div>
 				</div>
 			</div>
@@ -97,7 +98,9 @@
 				{:else if card.prerequisite === 'landmark' && card.held}
 					<img
 						src={artUrl(`landmark/${card.held}`)}
-						alt="" /><b>Holds the {landmarkName(card.held)}</b>
+						alt="" /><b
+						>Holds the <CardText
+							text={landmarkName(card.held)} /></b>
 				{:else if card.prerequisite === 'landmark'}
 					<b>A landmark on this card</b>
 				{:else if card.prerequisite === 'none'}
@@ -110,7 +113,7 @@
 						src={artUrl(`track/${card.track}`)}
 						alt="" /><b
 						class="rg-tech-layout--track rg-tech-layout--track-{card.track}"
-						>{trackName(card.track)}</b
+						><CardText text={trackName(card.track)} /></b
 					><b>{card.level}</b>
 				{/if}
 			</span>

@@ -80,6 +80,7 @@
 	   win, as they did over the shared stylesheet; the order below decides among these rules. */
 	:where(.rg-card-slot) {
 		display: inline-grid;
+		container-type: inline-size;
 		position: relative;
 		place-items: center;
 		width: var(--card-slot-size);

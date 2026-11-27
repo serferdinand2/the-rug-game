@@ -1,40 +1,37 @@
 <!-- One catalog item in its available game card frame or a labelled art/text slot. -->
 <script module>
-	/** @typedef {{asset:import('../lib/art/catalog.js').Asset}} CardEntryProps */
+	/** @typedef {{asset:import('./gallery-data.js').GalleryEntry}} CardEntryProps */
 </script>
 
 <script>
+	import CardText from '../lib/components/player/CardText.svelte';
 	import CivilizationCard from '../lib/components/player/CivilizationCard.svelte';
 	import TechnologyCard from '../lib/components/player/TechnologyCard.svelte';
 	import TapestryCard from '../lib/components/player/TapestryCard.svelte';
 	import MasterpieceCard from '../lib/components/player/MasterpieceCard.svelte';
 	import LandmarkCard from '../lib/components/player/LandmarkCard.svelte';
-	import { FOOTPRINTS } from '../lib/art/footprints.js';
-	import { TECH_CARDS } from '../lib/engine/data/tech-cards.js';
-	import { TAPESTRY_CARDS } from '../lib/engine/data/tapestry-cards.js';
+	import AutomaDecisionCard from '../lib/components/player/AutomaDecisionCard.svelte';
+	import ScaledCard from '../lib/components/player/ScaledCard.svelte';
 	import {
 		SPACE_TILES,
 		EXPANSION_SPACE_TILES,
 	} from '../lib/engine/data/space-tiles.js';
-	import { LANDMARK_CARDS } from '../lib/engine/data/landmark-cards.js';
-	import { landmarkCondition } from '../lib/cards/landmark-text.js';
-	import { masterpieceText } from '../lib/cards/masterpiece-text.js';
-	import { MASTERPIECES } from '../lib/engine/data/masterpieces.js';
+	import { landmarkCardData } from '../lib/cards/game-cards.js';
+	import { masterpieceCardData } from '../lib/cards/masterpiece-text.js';
 	import { spaceTileWords } from '../lib/area/terrain.js';
 	import { capitalize } from '../lib/words.js';
-	import { techCardData, tapestryCardData } from '../lib/cards/game-cards.js';
+
 	import { describeEffects } from '../lib/describe.js';
 	import { expansionName } from '../lib/game-names.js';
-	import { CARD_GROUPS } from './gallery-data.js';
+	import { FACE_WIDTH } from './gallery-data.js';
 
 	/** @type {CardEntryProps} */
 	let { asset } = $props();
 	const slug = $derived(asset.id.slice(asset.group.length + 1));
 	const art = $derived(`/art/${asset.id}.svg`);
 	const edition = $derived(expansionName(asset.expansion));
-	const techIds = new Set(TECH_CARDS.map((card) => card.id));
-	const tapestryIds = new Set(TAPESTRY_CARDS.map((card) => card.id));
-	const masterpieceIds = new Set(MASTERPIECES.map((card) => card.id));
+	let available = $state(0);
+	const width = $derived(FACE_WIDTH[asset.group]);
 	const spaceTile = $derived(
 		asset.group === 'space-tile'
 			? [...SPACE_TILES, ...EXPANSION_SPACE_TILES].find(
@@ -42,68 +39,41 @@
 				)
 			: undefined
 	);
-	let artState = $state('loading');
+	let missing = $state(false);
 </script>
 
 <figure
 	class="rg-gallery-entry"
 	data-group={asset.group}>
-	<img
-		class="rg-gallery-entry__probe"
-		src={art}
-		alt=""
-		aria-hidden="true"
-		onload={() => (artState = 'drawn')}
-		onerror={() => (artState = 'missing')} />
-	{#if artState === 'loading'}
-		<div
-			class="rg-gallery-entry__slot"
-			aria-label={`${asset.name} artwork loading`}>
-			{asset.name}
-		</div>
-	{:else if artState === 'missing'}
-		<div
-			class="rg-gallery-entry__slot"
-			role="img"
-			aria-label={`${asset.name} artwork not drawn yet`}>
+	{#if width}
+		<span
+			class="measure"
+			aria-hidden="true"
+			bind:clientWidth={available}></span>
+		<ScaledCard
+			{width}
+			scale={available ? Math.min(1, available / width) : 1}>
+			{#if asset.group === 'civ'}<CivilizationCard id={slug} />
+			{:else if asset.group === 'tech'}<TechnologyCard id={slug} />
+			{:else if asset.group === 'tapestry'}<TapestryCard id={slug} />
+			{:else if asset.group === 'landmark-card'}<LandmarkCard
+					{...landmarkCardData(slug)} />
+			{:else if asset.group === 'masterpiece'}
+				{@const card = masterpieceCardData(slug)}
+				<MasterpieceCard
+					title={card.title}
+					artwork={card.artwork}
+					>{#snippet effects()}<p>
+							<CardText text={card.text} />
+						</p>{/snippet}</MasterpieceCard>
+			{:else if asset.group === 'automa-decision'}<AutomaDecisionCard
+					id={Number(slug)} />
+			{/if}
+		</ScaledCard>
+	{:else if missing}<div class="rg-gallery-entry__slot">
 			<strong>{asset.name}</strong><span>Artwork not drawn yet</span>
 		</div>
-	{:else if asset.group === 'civ'}
-		<CivilizationCard id={slug} />
-	{:else if asset.group === 'tech' && techIds.has(slug)}
-		<TechnologyCard data={techCardData(slug)} />
-	{:else if asset.group === 'tapestry' && tapestryIds.has(slug)}
-		<TapestryCard data={tapestryCardData(slug)} />
-	{:else if asset.group === 'tapestry'}
-		<TapestryCard
-			data={{
-				title: asset.name,
-				art: slug,
-				timing: '',
-				copy: 'Rules text pending',
-				edition: asset.expansion,
-			}} />
-	{:else if asset.group === 'masterpiece'}
-		<MasterpieceCard
-			title={asset.name}
-			artwork={art}
-			artworkAlt={`${asset.name} artwork`}>
-			{#snippet effects()}{#if masterpieceIds.has(slug)}<p>
-						{masterpieceText(slug)}
-					</p>{:else}<p class="rg-gallery-entry__pending">
-						Rules text pending
-					</p>{/if}{/snippet}
-		</MasterpieceCard>
-	{:else if asset.group === 'landmark-card'}
-		<LandmarkCard
-			title={asset.name}
-			artwork={art}
-			footprint={FOOTPRINTS[slug] ?? []}
-			edition={asset.expansion}
-			condition={LANDMARK_CARDS.some((card) => card.id === slug)
-				? landmarkCondition(slug)
-				: undefined} />
-	{:else if CARD_GROUPS.includes(asset.group)}
+	{:else if asset.group === 'space-tile'}
 		<article
 			class="rg-gallery-entry__frame"
 			aria-label={`${asset.name} card`}>
@@ -112,7 +82,8 @@
 				<img
 					src={art}
 					alt={`${asset.name} artwork`}
-					loading="lazy" />
+					loading="lazy"
+					onerror={() => (missing = true)} />
 				<p>
 					{spaceTile?.ongoing
 						? `${capitalize(spaceTileWords(spaceTile.id))}.`
@@ -128,29 +99,52 @@
 			<img
 				src={art}
 				alt={`${asset.name} artwork`}
-				loading="lazy" />
+				loading="lazy"
+				onerror={() => (missing = true)} />
 		</div>
 	{/if}
 	<figcaption>
 		<strong>{asset.name}</strong><span>{edition} · {asset.id}</span>
+		{#if asset.group === 'civ' || asset.group === 'tapestry'}<a
+				href={'/cards.html?workbench#' + slug}>Compare layouts</a
+			>{/if}
 	</figcaption>
 </figure>
 
 <style>
+	/* Expanded gallery faces can grow to show long tech effects in full. */
+	.rg-gallery-entry :global(.rg-tech-layout) {
+		grid-template-rows: 40px minmax(174px, auto) 50px 30px;
+	}
+	.rg-gallery-entry :global(.rg-tech-layout--effects) {
+		grid-template-rows: repeat(2, minmax(72px, auto));
+	}
+	.rg-gallery-entry :global(.rg-tech-layout--effect) {
+		height: auto;
+		align-self: stretch;
+	}
+	.rg-gallery-entry :global(.rg-card-placement-rows--card img) {
+		max-width: 100%;
+		object-fit: contain;
+	}
+
+	.measure {
+		grid-area: 1 / 1;
+		width: 100%;
+		height: 0;
+		overflow: hidden;
+	}
+	.measure + :global(.rg-scaled-card) {
+		grid-area: 1 / 1;
+	}
 	.rg-gallery-entry {
+		grid-template-columns: minmax(0, 1fr);
 		min-width: 0;
 		margin: 0;
 		display: grid;
 		justify-items: start;
 		align-content: start;
 		gap: 10px;
-	}
-	.rg-gallery-entry__probe {
-		position: absolute;
-		width: 1px;
-		height: 1px;
-		opacity: 0;
-		pointer-events: none;
 	}
 	.rg-gallery-entry__slot {
 		width: min(100%, 319px);
@@ -167,11 +161,6 @@
 	.rg-gallery-entry__slot strong {
 		color: var(--text);
 		font: 700 19px/1.2 var(--font-title);
-	}
-	.rg-gallery-entry__pending {
-		margin: 0;
-		color: var(--card-note);
-		font-size: 14px;
 	}
 	.rg-gallery-entry__frame {
 		width: 319px;

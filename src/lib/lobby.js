@@ -319,13 +319,14 @@ export function variantRows(config, room) {
 	const hasBot = (room.seats ?? []).some(
 		(seat) => seat.kind === 'automa' || seat.kind === 'shadow'
 	);
+	const noArts = room.options.variants.includes('no-arts-track');
 	const shown = (config?.variants ?? []).filter(({ id, expansion }) => {
 		if (expansion && !(room.options.expansions ?? []).includes(expansion)) {
 			return false;
 		}
 		if (id === 'twin-impact') {
 			return (
-				room.options.variants.includes('no-arts-track') &&
+				noArts &&
 				(room.seats ?? []).some((seat) => seat.kind === 'shadow')
 			);
 		}
@@ -339,13 +340,27 @@ export function variantRows(config, room) {
 				? 'Play without the arts track'
 				: name,
 		value: room.options.variants.includes(id) ? 'yes' : 'no',
-		...(id === 'no-arts-track' &&
-			hasBot &&
-			room.options.variants.includes(id) && {
-				disabled: true,
-				reason: 'Required while a bot plays Arts & Architecture; arts-track bot rules are blocked by #186.',
-			}),
+		...(id === 'no-arts-track' && hasBot && noArts && {
+			disabled: true,
+			reason: 'Required while a bot plays Arts & Architecture; arts-track bot rules are blocked by #186.',
+		}),
+		...(id === 'either-science-die' && noArts && {
+			disabled: true,
+			reason: 'This variant requires the arts track.',
+		}),
 	}));
+}
+
+/**
+ * Turning off the arts track also turns off the choice of its science die.
+ * @param {readonly string[]} variants
+ * @returns {string[]}
+ */
+export function withoutArtsTrack(variants) {
+	const compatible = variants.filter((id) => id !== 'either-science-die');
+	return compatible.includes('no-arts-track')
+		? compatible
+		: [...compatible, 'no-arts-track'];
 }
 
 /**

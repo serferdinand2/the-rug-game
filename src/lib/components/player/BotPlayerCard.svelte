@@ -9,6 +9,8 @@
 </script>
 
 <script>
+	import { botKindName } from '../../game-names.js';
+	import CardText from './CardText.svelte';
 	import { artUrl, playerColor } from '../../ui.js';
 	import {
 		trackName,
@@ -40,12 +42,12 @@
 	{...attr}
 	class="rg-bot-player-card {attr.class ?? ''}"
 	style:--rg-bot-player-colour={playerColor(seat)}
-	aria-label={`${name} Automa public overview`}>
+	aria-label={`${name} ${botKindName(botKind)} public overview`}>
 	<header class="rg-bot-player-card--header">
-		<h2>{name} <span>(Automa)</span></h2>
+		<h2>{name} <span>({botKindName(botKind)})</span></h2>
 		{#if botKind === 'automa'}<strong>{vp} VP</strong>{/if}
 	</header>
-	<h3>{civilization}</h3>
+	{#if civilization !== botKindName(botKind)}<h3>{civilization}</h3>{/if}
 	{#if huckstersPool && Object.values(huckstersPool).some((items) => items.length)}
 		<section
 			class="rg-bot-player-card--pool"
@@ -79,16 +81,15 @@
 				<img
 					src={artUrl(`track/${track}`)}
 					alt="" /><span
-					>{track === favouriteTrack ? '★ ' : ''}{trackName(
-						track
-					)}</span
+					>{track === favouriteTrack ? '★ ' : ''}<CardText
+						text={trackName(track)} /></span
 				><strong>{progress}</strong>
 			</div>{/each}
 	</div>
 	<dl>
 		{#if trendyTrack}<div>
 				<dt>Trendy track</dt>
-				<dd>{trackName(trendyTrack)}</dd>
+				<dd><CardText text={trackName(trendyTrack)} /></dd>
 			</div>{/if}
 		<div>
 			<dt>Landmarks in box</dt>

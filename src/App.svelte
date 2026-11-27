@@ -332,6 +332,15 @@
 		display: flex;
 		flex-direction: column;
 		min-height: 100vh;
+		-webkit-user-select: none;
+		user-select: none;
+	}
+
+	.rg-app :global(input),
+	.rg-app :global(textarea),
+	.rg-app :global([contenteditable]:not([contenteditable="false"])) {
+		-webkit-user-select: text;
+		user-select: text;
 	}
 
 	.rg-app--loading {

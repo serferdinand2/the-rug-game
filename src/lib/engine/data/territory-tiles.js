@@ -118,3 +118,14 @@ export const TERRITORY_TILES = deepFreeze([
 	tile(47, 'S,F,F,M,M,S', '2 tiles'),
 	tile(48, 'S,F,F,M,S,S', 'food'),
 ]);
+
+/**
+ * The resource each land terrain gives for Colonialism (02 §3).
+ * @type {Readonly<Record<string, import('./ids.js').ResourceId>>}
+ */
+export const LAND_RESOURCES = Object.freeze({
+	mountain: 'worker',
+	grassland: 'culture',
+	forest: 'food',
+	desert: 'coin',
+});

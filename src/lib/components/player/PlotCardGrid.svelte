@@ -62,6 +62,8 @@
 
 <div
 	{...attr}
+	class:landPlots={card.card === 'monuments' ||
+		card.card === 'commercial-center'}
 	class="rg-plot-card-grid {attr.class ? attr.class : ''}"
 	data-id="plot-card-{card.card}"
 	style:--rg-plot-card-grid-plot="{plotSize}px"
@@ -160,6 +162,28 @@
 		font: inherit;
 	}
 
+	.landPlots .rg-plot-card-grid--square {
+		border-color: var(--bronze);
+		background:
+			linear-gradient(
+				color-mix(
+					in srgb,
+					var(--ok) var(--rg-plot-card-grid-wash),
+					transparent
+				),
+				color-mix(
+					in srgb,
+					var(--ok) var(--rg-plot-card-grid-wash),
+					transparent
+				)
+			),
+			url('/art/capital-terrain/grassland-open-01.svg') center / cover;
+		image-rendering: pixelated;
+	}
+	.landPlots .rg-plot-card-grid--printed {
+		opacity: 1;
+		filter: drop-shadow(0 1px 2px var(--card-ink));
+	}
 	.rg-plot-card-grid--printed {
 		width: 45%;
 		height: 45%;

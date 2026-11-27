@@ -2,6 +2,7 @@
 <script module>
 	/**
 	 * @typedef {Object} CivilizationCardOwnProps
+	 * @property {boolean} [previousLayout] - Show the previous layout in the comparison workbench.
 	 * @property {string} [id] - Civilization slug; one without a reviewed layout shows its frame, portrait and name only
 	 * @property {'empty' | 'play'} [state] - Starting state or labelled illustration; the play illustration is the
 	 *   card's sample view (`SAMPLE_VIEWS`)
@@ -33,6 +34,12 @@
 </script>
 
 <script>
+	import CardText from './CardText.svelte';
+	import PsionicsIncome from './PsionicsIncome.svelte';
+	import SubmergedCards from './SubmergedCards.svelte';
+	import IlluminatiDice from './IlluminatiDice.svelte';
+	import CardRuleRows from './CardRuleRows.svelte';
+	import { RULE_LAYOUTS } from '../../cards/rule-layouts.js';
 	import CardClarity from './CardClarity.svelte';
 	import CardEffectBox from './CardEffectBox.svelte';
 	import CardEffectList from './CardEffectList.svelte';
@@ -59,6 +66,7 @@
 	/** @type {CivilizationCardProps} */
 	let {
 		id = 'collectors',
+		previousLayout = false,
 		state = 'empty',
 		version = 'current',
 		live = null,
@@ -89,16 +97,10 @@
 	);
 	/** The card civilizations draw live state in play; the illustration is a sample view drawn the same way. */
 	const liveCard = $derived(live !== null && CARD_CIVS.includes(id));
-	const recipe = $derived(
-		civCard(id, {
-			version,
-			view: liveCard
-				? live
-				: state === 'play'
-					? (SAMPLE_VIEWS[id] ?? null)
-					: null,
-		})
+	const cardView = $derived(
+		liveCard ? live : state === 'play' ? (SAMPLE_VIEWS[id] ?? null) : null
 	);
+	const recipe = $derived(civCard(id, { version, view: cardView }));
 
 	/**
 	 * A mat hex's pick, reported as the card's own.
@@ -136,8 +138,9 @@
 <!-- A card's text: words, bold words, resource icons and line breaks, with no space between the pieces. -->
 {#snippet text(
 	/** @type {import('../../cards/civ-cards.js').CardText} */ parts
-)}{#each parts as part, index (index)}{#if typeof part === 'string'}{part}{:else if 'b' in part}<b
-				>{part.b}</b
+)}{#each parts as part, index (index)}{#if typeof part === 'string'}<CardText
+				text={part} />{:else if 'b' in part}<b
+				><CardText text={part.b} /></b
 			>{:else if 'strong' in part}<strong
 				>{@render text(part.strong)}</strong
 			>{:else if 'resource' in part}<CardResource
@@ -147,6 +150,7 @@
 <!-- The play look draws the player's marks in --player-1; a seat's card draws them in that seat's colour. -->
 <div
 	{...attr}
+	class:revised={!previousLayout}
 	class="rg-civilization-card {attr.class ?? ''}"
 	style:--player-1={seat !== undefined && seat !== 1
 		? playerColor(seat)
@@ -200,6 +204,7 @@
 					onCardPredictionTracksPick={slotPickHandler} />
 			{:else if section.pattern === 'rewardColumns'}
 				<CardRewardColumns
+					{previousLayout}
 					columns={section.props.columns}
 					{...section.props}
 					seat={section.seated ? seat : undefined}
@@ -217,6 +222,16 @@
 					{seat} />
 			{:else if section.pattern === 'technologyTransfer'}
 				<CardTechnologyTransfer {...section.props} />
+			{:else if section.pattern === 'effects' && !previousLayout && RULE_LAYOUTS[id]?.family === 'civ'}
+				<div class="revised-rules">
+					{#if id === 'illuminati'}<IlluminatiDice
+							marks={cardView?.marks} />{/if}
+					{#if id === 'merfolk'}<SubmergedCards
+							count={cardView?.marks.submerged?.length ??
+								0} />{/if}
+					<CardRuleRows rows={RULE_LAYOUTS[id].rows} />
+					{#if id === 'psionics'}<PsionicsIncome />{/if}
+				</div>
 			{:else if section.pattern === 'effects'}
 				<CardEffectList above={section.above}>
 					{#each section.effects as box, boxIndex (boxIndex)}<CardEffectBox
@@ -254,13 +269,35 @@
 						>{@render text(section.text)}</CardClarity>
 				{/if}
 			{:else if section.pattern === 'guide'}
-				<div class="rg-civilization-card--guide">{section.text}</div>
+				<div class="rg-civilization-card--guide">
+					<CardText text={section.text} />
+				</div>
 			{/if}
 		{/each}
 	</CardFrame>
 </div>
 
 <style>
+	/* Match the revised rules hierarchy while keeping each playable slot and pictogram. */
+	.revised :global(.rg-card-effect-box) {
+		background: var(--card-raised);
+		border-color: var(--card-line-soft);
+	}
+	.revised :global(.rg-card-effect-box--title) {
+		color: var(--card-accent);
+		font-size: var(--font-size-sm);
+	}
+	.revised :global(.rg-card-effect-box--body) {
+		font-size: var(--font-size-base);
+		line-height: 1.3;
+	}
+	:global(.rg-card-frame--body) + .revised-rules {
+		padding-top: 0;
+		--first-rule-padding: 0px;
+	}
+	.revised-rules {
+		padding: var(--space-4) var(--space-6);
+	}
 	/* The Militants' instruction under their rows. */
 	.rg-civilization-card--guide {
 		margin: 7px 20px 0;

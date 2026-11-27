@@ -49,6 +49,7 @@ import { spaceGlyphs } from '../glyphs.js';
  * @property {string} text - The card's name, "Face-down card" or "Not yet chosen"
  * @property {string[]} pieces - What the top card holds, such as "a Farm" or "the Forge" (A&A's cards, #37)
  * @property {any[]} held - The same pieces as the engine places them, which the Eras tab draws on the card (#184)
+ * @property {number} [storedSpace] - Generation Ships’ visible reserved tile while it is on the overlay.
  * @property {string[]} [overlay] - F&F's fifth slot only: the items reserved on the income mat's overlay, in words (#39)
  */
 
@@ -113,8 +114,20 @@ export function eraSlots(seat) {
 		const slot = eraSlot(seat, era, active);
 		/** @type {any[]} */
 		const held = (slot.id && seat.onCards?.[slot.id]) || [];
+		const reserve =
+			slot.id === 'generation-ships'
+				? seat.reserved?.find(
+						(
+							/** @type {import('../engine/effects/reserved.js').ReservedItem} */ item
+						) =>
+							item.card === slot.id &&
+							item.ability === slot.id &&
+							'space' in item
+					)
+				: undefined;
 		return {
 			...slot,
+			...(reserve ? { storedSpace: reserve.space } : {}),
 			held,
 			pieces: held.map((piece) =>
 				'building' in piece

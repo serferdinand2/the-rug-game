@@ -229,7 +229,8 @@
 
 <style>
 	.rg-decision-panel--source {
-		margin: var(--space-2) var(--space-5);
+		margin: 0;
+		padding: var(--space-4) var(--space-10) 0;
 		color: var(--muted);
 		font-size: var(--font-size-sm);
 	}

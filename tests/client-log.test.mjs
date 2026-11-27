@@ -29,9 +29,9 @@ const GAME = { seats: [{ name: 'Ana' }, { name: 'Bo' }] };
  * @type {Record<string, Record<string, any>>}
  */
 const SAMPLES = {
-	automaTrapSprung: {player: 2, attacker: 1, hex: '0_0'},
-	incomeTurnEnded: {player: 2, turn: 2},
-	techRefreshed: {player: 2},
+	automaTrapSprung: { player: 2, attacker: 1, hex: '0_0' },
+	incomeTurnEnded: { player: 2, turn: 2 },
+	techRefreshed: { player: 2 },
 	botDecisionCards: {
 		player: 2,
 		pair: { trackCard: 4, tiebreakerCard: 3 },
@@ -396,7 +396,8 @@ function engineEventTypes() {
 			types.add(type);
 		}
 		// conquest.js emits this branch of its conditional event name when an Automa trap succeeds.
-		if (source.includes("'automaTrapSprung'")) types.add('automaTrapSprung');
+		if (source.includes("'automaTrapSprung'"))
+			types.add('automaTrapSprung');
 	}
 	return types;
 }
@@ -1044,6 +1045,42 @@ test('the log keeps the events’ order, marks turns, income turns and notices, 
 		},
 	]);
 	assert.deepEqual(logEntries([], GAME), []);
+});
+
+test('log previews distinguish a landmark from a technology with the same name', () => {
+	const [entry] = logEntries(
+		[
+			{
+				type: 'landmarkPlacedOnTech',
+				player: 1,
+				landmark: 'stock-market',
+				card: 'stock-market',
+			},
+		],
+		{ seats: [{ name: 'Stock Market' }] }
+	);
+	assert.equal(entry.parts.map((part) => part.text).join(''), entry.text);
+	assert.deepEqual(
+		entry.parts.filter((part) => part.object),
+		[
+			{
+				text: 'Stock Market',
+				object: { kind: 'landmark', id: 'stock-market' },
+			},
+			{
+				text: 'Stock Market',
+				object: { kind: 'tech', id: 'stock-market' },
+			},
+		]
+	);
+});
+
+test('a face down tapestry with no revealed identity has no log preview', () => {
+	const [entry] = logEntries(
+		[{ type: 'tapestryPlayed', player: 1, card: null, faceDown: true }],
+		GAME
+	);
+	assert.equal(entry.parts, undefined);
 });
 
 test('with Plans & Ploys a trap only says it was played, as the attacker may still cancel it (#33)', () => {

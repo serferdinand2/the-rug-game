@@ -44,6 +44,7 @@
 </script>
 
 <script>
+	import CardText from './CardText.svelte';
 	import CardResource from './CardResource.svelte';
 	import PlayerToken from './PlayerToken.svelte';
 	import { artUrl } from '../../ui.js';
@@ -108,7 +109,7 @@
 				class="rg-card-effect-box--token" />{/if}
 	</div>
 	<div class="rg-card-effect-box--copy">
-		<b class="rg-card-effect-box--title">{title}</b><span
+		<b class="rg-card-effect-box--title"><CardText text={title} /></b><span
 			class="rg-card-effect-box--body">{@render children?.()}</span>
 	</div>
 </div>

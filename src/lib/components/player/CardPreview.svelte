@@ -22,6 +22,7 @@
 </script>
 
 <script>
+	import CardText from './CardText.svelte';
 	import MasterpieceCard from './MasterpieceCard.svelte';
 	import TapestryCard from './TapestryCard.svelte';
 	import TechnologyCard from './TechnologyCard.svelte';
@@ -45,7 +46,7 @@
 		<MasterpieceCard
 			title={card.title}
 			artwork={card.artwork}>
-			{#snippet effects()}<p>{card.text}</p>{/snippet}
+			{#snippet effects()}<p><CardText text={card.text} /></p>{/snippet}
 		</MasterpieceCard>
 	{:else}
 		<TapestryCard

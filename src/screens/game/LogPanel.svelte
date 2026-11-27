@@ -70,9 +70,12 @@
 		]}
 		bind:value={tab}>
 		{#if tab === 'log'}
-			<TableLog {entries} />
+			<TableLog
+				{entries}
+				version={game.version} />
 		{:else}
 			<ScoreBoard
+				collapsible
 				{rows}
 				you={seat} />
 		{/if}

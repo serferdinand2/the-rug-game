@@ -303,3 +303,8 @@ export function expansionName(code) {
 export function variantName(id, fallback = id) {
 	return VARIANT_NAMES[id] ?? fallback;
 }
+
+/** @param {'automa'|'shadow'} kind */
+export function botKindName(kind) {
+	return kind === 'shadow' ? 'Shadow Empire' : 'Automa';
+}

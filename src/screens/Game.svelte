@@ -38,6 +38,9 @@
 	import DecisionPrompt from './game/DecisionPrompt.svelte';
 	import GameHeader from './game/GameHeader.svelte';
 	import TurnFooter from './game/TurnFooter.svelte';
+	import BotPlayerCard from '../lib/components/player/BotPlayerCard.svelte';
+	import InspectBar from '../lib/components/player/InspectBar.svelte';
+	import { botCardFacts } from '../lib/area/players.js';
 	import PlayerTabs from './game/PlayerTabs.svelte';
 	import PlayersOverview from './game/PlayersOverview.svelte';
 	import LogPanel from './game/LogPanel.svelte';
@@ -55,7 +58,11 @@
 	import { highlights, prefersReducedMotion } from '../lib/motion.js';
 	import CardPreview from '../lib/components/player/CardPreview.svelte';
 	import { tabFor } from '../lib/area/tabs.js';
-	import { nextInspected, shownSeat } from '../lib/area/inspect.js';
+	import {
+		areaWords,
+		nextInspected,
+		shownSeat,
+	} from '../lib/area/inspect.js';
 	import { achievements, boardTracks, trackBoard } from '../lib/board.js';
 	import { masterpieceRow } from '../lib/area/masterpieces.js';
 	import { NO_HOLDS, holdTokens } from '../lib/held-tokens.js';
@@ -134,6 +141,12 @@
 	/** Another player whose tabs the player area shows, read-only, as their chip or number key chose them; null for your own (#145, owner 2026-10-30). */
 	let viewing = $state(/** @type {number | null} */ (null));
 	let tabSeat = $derived(shownSeat(viewing, seat));
+	const botSummary = $derived.by(() => {
+		const other = viewing === null ? null : game.seats[viewing - 1];
+		return other && (other.kind === 'automa' || other.kind === 'shadow')
+			? botCardFacts(game, other)
+			: null;
+	});
 	let summary = $derived(selfSummary(game, seat));
 	/** @type {import('../lib/prompt-state.svelte.js').Inspected | null} A card shown in full over the shared area; beside the shelf, without a scrim, for a shelf card */
 	let inspected = $state(
@@ -614,13 +627,6 @@
 	 * @param {ComponentEvent} event - From GameHeader: the chip's seat
 	 */
 	const chipHandler = (event) => {
-		if (
-			game.seats[event.value - 1]?.kind !==
-			'player'
-		) {
-			layers = openLayer(layers, 'overview', { player: event.value });
-			return;
-		}
 		viewing = nextInspected(viewing, event.value, seat);
 	};
 
@@ -784,15 +790,6 @@
 				tab = action.tab;
 				break;
 			case 'player':
-				if (
-					game.seats[action.seat - 1]
-						?.kind !== 'player'
-				) {
-					layers = openLayer(layers, 'overview', {
-						player: action.seat,
-					});
-					break;
-				}
 				// As the chip: that player's tabs, and the same key or your own goes back (#145).
 				viewing = nextInspected(viewing, action.seat, seat);
 				break;
@@ -953,7 +950,18 @@
 						/** @type {import('../lib/ui.js').Seat} */ (viewing)
 					)
 				: null}>
-			{#if tabSeat !== null && (viewing !== null || summary)}
+			{#if botSummary}
+				<div class="bot-inspection">
+					<InspectBar
+						text={areaWords(game, botSummary.seat, seat).viewing}
+						seat={botSummary.seat}
+						back={seat !== null}
+						onInspectBarBack={() => (viewing = null)} />
+					<div class="bot-facts">
+						<BotPlayerCard {...botSummary} />
+					</div>
+				</div>
+			{:else if tabSeat !== null && (viewing !== null || summary)}
 				<PlayerTabs
 					{game}
 					seat={tabSeat}
@@ -1026,6 +1034,15 @@
 </PlayLayout>
 
 <style>
+	.bot-inspection {
+		display: grid;
+		grid-template-rows: auto minmax(0, 1fr);
+		min-height: 0;
+	}
+	.bot-facts {
+		overflow: auto;
+		padding: var(--space-6);
+	}
 	/* The frame and its areas are PlayLayout's (issue 105); these two fill the areas and set their own layout. */
 	.rg-game--shared {
 		position: relative;

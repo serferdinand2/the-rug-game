@@ -36,8 +36,10 @@
 		: undefined}>
 	{#if source.kind === 'track'}From {source.bonus ? 'the bonus of ' : ''}<span
 			class="rg-decision-source--name">{source.name}</span
-		>, <span class="rg-decision-source--track">{source.trackName}</span>
-		<span class="rg-decision-source--number">{source.space}</span>
+		>, <span class="rg-decision-source--position"
+			><span class="rg-decision-source--track">{source.trackName}</span>
+			<span class="rg-decision-source--number">{source.space}</span></span
+		>
 	{:else if source.kind === 'named'}{source.prefix}{#if source.art}<img
 				class="rg-decision-source--art"
 				src={artUrl(source.art)}
@@ -57,8 +59,8 @@
 
 <style>
 	.rg-decision-source--art {
-		width: 28px;
-		height: 28px;
+		width: 24px;
+		height: 24px;
 		object-fit: contain;
 		vertical-align: middle;
 		image-rendering: pixelated;
@@ -70,6 +72,15 @@
 		padding: 0;
 		cursor: pointer;
 		font-size: inherit;
+		text-decoration: underline;
+		text-decoration-color: var(--line);
+		text-underline-offset: 0.15em;
+	}
+	.rg-decision-source--button:is(:hover, :focus-visible) {
+		text-decoration-color: currentColor;
+	}
+	.rg-decision-source--position {
+		white-space: nowrap;
 	}
 	.rg-decision-source--name,
 	.rg-decision-source--track {

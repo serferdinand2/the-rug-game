@@ -122,16 +122,20 @@
 	.rg-bot-settings--types button {
 		padding: var(--space-3) var(--space-2);
 		font-size: var(--font-size-xs);
-		color: var(--text);
+		color: var(--ink);
 		border: var(--border) solid var(--science);
 		background: var(--science);
 	}
 	.rg-bot-settings--types button.rg-bot-settings--shadow {
 		background: color-mix(in srgb, var(--science) 25%, var(--ink));
+		color: var(--text);
+	}
+	.rg-bot-settings--types button:not(:disabled):hover {
+		border-color: var(--gold);
 	}
 	.rg-bot-settings--types button[aria-pressed='true'] {
 		border-color: var(--gold);
-		box-shadow: inset 0 0 0 1px var(--gold);
+		box-shadow: inset 0 0 0 var(--border) var(--gold);
 	}
 	.rg-bot-settings--types button:disabled {
 		opacity: var(--opacity-disabled, 0.5);

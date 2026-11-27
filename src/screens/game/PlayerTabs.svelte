@@ -156,6 +156,14 @@
 	let masterpieces = $derived(heldMasterpieces(player));
 	let tiles = $derived(spareTiles(player));
 	let arts = $derived(Array.isArray(player.masterpieces));
+	let ally = $derived(
+		player.era?.ability === 'alliance' && player.era.opponent
+			? game.seats.find(
+					(/** @type {any} */ other) =>
+						other.seat === player.era.opponent
+				)
+			: null
+	);
 	let eras = $derived(eraSlots(player));
 	/** @type {number | null} */
 	let eraShown = $state(null);
@@ -285,6 +293,7 @@
 			<ErasTab
 				title={words.eras}
 				slots={eras}
+				{ally}
 				bind:selected={eraShown} />
 		{:else if tab === 'civ'}
 			{#if player.civs.length === 0}

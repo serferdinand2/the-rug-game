@@ -221,8 +221,9 @@ export function civCardMarks(civ, data) {
 			}
 			break;
 		case 'illuminati':
-			for (const _ of data.onMat) {
+			for (const die of data.onMat) {
 				mark('dice', 'token');
+				mark(`die-${die}`, 'token');
 			}
 			break;
 		// The others see a count of the cards; their player sees the cards.
