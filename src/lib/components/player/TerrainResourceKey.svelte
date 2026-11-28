@@ -1,11 +1,19 @@
 <!-- Printed terrain rewards in the same order and with the same mapping used to resolve the card. -->
+<script module>
+	/** @typedef {{}} TerrainResourceKeyOwnProps */
+	/** @typedef {TerrainResourceKeyOwnProps & import('svelte/elements').HTMLAttributes<HTMLElement>} TerrainResourceKeyProps */
+	/** @example <TerrainResourceKey /> */
+</script>
+
 <script>
+	/** @type {TerrainResourceKeyProps} */
+	let { ...attr } = $props();
 	import { LAND_RESOURCES } from '../../engine/data/territory-tiles.js';
 	import { artUrl } from '../../ui.js';
 	import ResourceIcon from '../ui/ResourceIcon.svelte';
 </script>
 
-<ul aria-label="Resource per land terrain">
+<ul {...attr} class="rg-terrain-resource-key {attr.class ?? ''}" aria-label="Resource per land terrain">
 	{#each Object.entries(LAND_RESOURCES) as [terrain, resource] (terrain)}
 		<li>
 			<img

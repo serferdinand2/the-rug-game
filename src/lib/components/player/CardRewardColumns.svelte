@@ -105,7 +105,7 @@
 
 <div
 	{...attr}
-	class:routed
+	class:rg-card-reward-columns--routed={routed}
 	class="rg-card-reward-columns rg-card-reward-columns--{kind} {attr.class ??
 		''}">
 	{#each besides as column, index (index)}
@@ -151,7 +151,7 @@
 	{/each}
 	{#if routed && tracks.length}
 		<div
-			class="levels"
+			class="rg-card-reward-columns--levels"
 			aria-label="Levels from top to bottom">
 			{#each tracks[0].cells as _, index}<span
 					>Level {tracks[0].cells.length - index}</span
@@ -179,7 +179,7 @@
 							class="rg-card-reward-columns--token"
 							decorative />{/if}</CardSlot>
 				{#if routed}<svg
-						class="route-arrow"
+						class="rg-card-reward-columns--route-arrow"
 						viewBox="0 0 14 16"
 						aria-hidden="true"
 						><path d="M7 16V1.5M2 6.5l5-5 5 5" /></svg
@@ -208,10 +208,10 @@
 		gap: 0;
 		margin: 2px 12px 12px;
 	}
-	.routed {
+	.rg-card-reward-columns--routed {
 		grid-template-columns: auto repeat(3, minmax(0, 1fr));
 	}
-	.levels {
+	.rg-card-reward-columns--levels {
 		display: grid;
 		grid-auto-rows: 75px;
 		row-gap: 16px;
@@ -220,28 +220,28 @@
 		color: var(--muted);
 		font: var(--weight-bold) var(--font-size-2xs) / 1.2 var(--font-body);
 	}
-	.levels span {
+	.rg-card-reward-columns--levels span {
 		align-self: center;
 	}
-	.levels span:last-child {
+	.rg-card-reward-columns--levels span:last-child {
 		align-self: start;
 		height: 62px;
 		display: grid;
 		align-items: center;
 	}
-	.routed .rg-card-reward-columns--track {
+	.rg-card-reward-columns--routed .rg-card-reward-columns--track {
 		grid-auto-rows: max-content;
 		align-content: start;
 		gap: 0;
 		border: 0;
 		padding: 0;
 	}
-	.routed
+	.rg-card-reward-columns--routed
 		.rg-card-reward-columns--track
 		:global(.rg-card-reward-columns--start) {
 		margin-top: 0;
 	}
-	.route-arrow {
+	.rg-card-reward-columns--route-arrow {
 		display: block;
 		width: 14px;
 		height: 16px;

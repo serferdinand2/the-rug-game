@@ -1,12 +1,19 @@
-<script>
-	import { artUrl } from '../../ui.js';
-	/** @type {{count:number}} */
-	let { count } = $props();
+<!-- SubmergedCards displays card information. -->
+<script module>
+	/** @typedef {{count:number}} SubmergedCardsOwnProps */
+	/** @typedef {SubmergedCardsOwnProps & import('svelte/elements').HTMLAttributes<HTMLElement>} SubmergedCardsProps */
+	/** @example <SubmergedCards /> */
 </script>
 
-<div class="reserve">
+<script>
+	import { artUrl } from '../../ui.js';
+	/** @type {SubmergedCardsProps} */
+	let { count , ...attr } = $props();
+</script>
+
+<div {...attr} class="rg-submerged-cards {attr.class ?? ''}">
 	<span
-		class="pocket"
+		class="rg-submerged-cards--pocket"
 		aria-hidden="true"
 		>{#if count > 0}<img
 				src={artUrl('card-back/tapestry')}
@@ -15,14 +22,14 @@
 </div>
 
 <style>
-	.reserve {
+	.rg-submerged-cards--reserve {
 		display: flex;
 		align-items: center;
 		gap: var(--space-6);
 		padding-bottom: var(--space-4);
 		color: var(--card-accent);
 	}
-	.pocket {
+	.rg-submerged-cards--pocket {
 		display: flex;
 		justify-content: center;
 		align-items: flex-start;

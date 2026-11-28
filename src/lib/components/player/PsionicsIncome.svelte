@@ -1,4 +1,13 @@
+<!-- PsionicsIncome displays card information. -->
+<script module>
+	/** @typedef {{}} PsionicsIncomeOwnProps */
+	/** @typedef {PsionicsIncomeOwnProps & import('svelte/elements').HTMLAttributes<HTMLElement>} PsionicsIncomeProps */
+	/** @example <PsionicsIncome /> */
+</script>
+
 <script>
+	/** @type {PsionicsIncomeProps} */
+	let { ...attr } = $props();
 	import { artUrl } from '../../ui.js';
 	const steps = [
 		{
@@ -12,7 +21,7 @@
 	];
 </script>
 
-<section aria-label="Income turn benefits">
+<section {...attr} class="rg-psionics-income {attr.class ?? ''}" aria-label="Income turn benefits">
 	<strong>START OF YOUR INCOME TURN</strong>
 	<ol>
 		{#each steps as step (step.turn)}<li>

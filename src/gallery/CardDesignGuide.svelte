@@ -183,7 +183,7 @@
 		padding-top: var(--space-3);
 	}
 	.example :global(.guide-mark) {
-		outline: 3px solid #df303b;
+		outline: 3px solid var(--guide-highlight);
 		outline-offset: -2px;
 	}
 	@media (max-width: 700px) {

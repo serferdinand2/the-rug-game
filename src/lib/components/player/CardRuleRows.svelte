@@ -1,4 +1,10 @@
 <!-- Timing, restrictions, exchanges and scoring share the same rows on both card families. -->
+<script module>
+	/** @typedef {{rows: import('../../cards/rule-layouts.js').RuleRow[], storedSpace?: number, ally?: {seat: import('../../ui.js').Seat,name:string}|null}} CardRuleRowsOwnProps */
+	/** @typedef {CardRuleRowsOwnProps & import('svelte/elements').HTMLAttributes<HTMLElement>} CardRuleRowsProps */
+	/** @example <CardRuleRows /> */
+</script>
+
 <script>
 	import { spaceTileArt, spaceTileWords } from '../../area/terrain.js';
 	import TerrainResourceKey from './TerrainResourceKey.svelte';
@@ -7,18 +13,18 @@
 	import { artUrl, RESOURCE_ORDER, playerPieceUrl } from '../../ui.js';
 	import ArtsSymbol from '../board/ArtsSymbol.svelte';
 	import CardSlot from './CardSlot.svelte';
-	/** @type {{rows: import('../../cards/rule-layouts.js').RuleRow[], storedSpace?: number, ally?: {seat: import('../../ui.js').Seat,name:string}|null}} */
-	let { rows, storedSpace, ally = null } = $props();
+	/** @type {CardRuleRowsProps} */
+	let { rows, storedSpace, ally = null , ...attr } = $props();
 </script>
 
-<div class="rules">
+<div {...attr} class="rg-card-rule-rows rg-card-rule-rows--rules {attr.class ?? ''}">
 	{#each rows as row}
 		<div
-			class="row"
-			class:exchange={row.treatment === 'exchange'}
-			class:outcome={row.treatment === 'outcome'}
-			class:trigger={row.treatment === 'trigger'}
-			class:optional={row.treatment === 'optional'}>
+			class="rg-card-rule-rows--row"
+			class:rg-card-rule-rows--exchange={row.treatment === 'exchange'}
+			class:rg-card-rule-rows--outcome={row.treatment === 'outcome'}
+			class:rg-card-rule-rows--trigger={row.treatment === 'trigger'}
+			class:rg-card-rule-rows--optional={row.treatment === 'optional'}>
 			{#if row.treatment === 'space-slot'}
 				<CardSlot
 					size={39}
@@ -27,7 +33,7 @@
 						: 'Stored space tile'}>
 					{#if storedSpace !== undefined}
 						<img
-							class="stored-space"
+							class="rg-card-rule-rows--stored-space"
 							src={artUrl(spaceTileArt(storedSpace))}
 							alt={spaceTileWords(storedSpace)} />
 					{/if}
@@ -37,21 +43,21 @@
 					size={39}
 					label="Income mat reminder" />
 			{:else if row.symbols.length}
-				<div class="symbol-stack">
+				<div class="rg-card-rule-rows--symbol-stack">
 					{#each row.secondSymbols ? [row.symbols, row.secondSymbols] : [row.symbols] as group}
 						<span
-							class="symbols"
-							class:compact={group.length >= 3}
+							class="rg-card-rule-rows--symbols"
+							class:rg-card-rule-rows--compact={group.length >= 3}
 							aria-hidden="true">
 							{#each group as symbol}
 								{#if symbol === 'resource-quad'}<span
-										class="resource-quad"
+										class="rg-card-rule-rows--resource-quad"
 										>{#each RESOURCE_ORDER as resource}<ResourceIcon
 												symbol={resource}
 												size="small"
 												decorative />{/each}</span>
 								{:else if symbol === 'no-conquest'}<span
-										class="no-conquest"
+										class="rg-card-rule-rows--no-conquest"
 										><img
 											src={ally
 												? playerPieceUrl(
@@ -61,11 +67,11 @@
 												: artUrl('piece/outpost')}
 											alt="" /></span>
 								{:else if symbol === 'crossing-lines'}<span
-										class="lines"
+										class="rg-card-rule-rows--lines"
 										>{#each Array(25) as _, i}<i
-												class:line={i % 5 === 2 ||
+												class:rg-card-rule-rows--line={i % 5 === 2 ||
 													Math.floor(i / 5) === 2}
-												class:origin={i === 12}></i
+												class:rg-card-rule-rows--origin={i === 12}></i
 											>{/each}</span
 									>{:else if symbol === 'any-building'}<ArtsSymbol
 										kind="building"
@@ -73,7 +79,7 @@
 										decorative />{:else if symbol.includes('/') && symbol !== '/'}<img
 										src={artUrl(symbol)}
 										alt="" />{:else}<b
-										class:arrow={symbol === '↷' ||
+										class:rg-card-rule-rows--arrow={symbol === '↷' ||
 											symbol === '↶'}>{symbol}</b
 									>{/if}
 							{/each}
@@ -86,7 +92,7 @@
 					>{/if}
 				<p>
 					{#if row.actionArt}<img
-							class="action"
+							class="rg-card-rule-rows--action"
 							src={artUrl(row.actionArt)}
 							alt="" />{/if}<CardText text={row.text} />
 				</p>
@@ -100,71 +106,71 @@
 </div>
 
 <style>
-	.stored-space {
+	.rg-card-rule-rows--stored-space {
 		width: 100%;
 		height: 100%;
 		object-fit: contain;
 		image-rendering: pixelated;
 	}
-	.row:first-child:not(.trigger, .optional, .exchange) {
+	.rg-card-rule-rows--row:first-child:not(.rg-card-rule-rows--trigger, .rg-card-rule-rows--optional, .rg-card-rule-rows--exchange) {
 		padding-top: var(--first-rule-padding, var(--space-3));
 	}
-	.rules {
+	.rg-card-rule-rows--rules {
 		display: grid;
 		gap: var(--space-4);
 		color: var(--card-text);
 		font-family: var(--font-body);
 	}
-	.row {
+	.rg-card-rule-rows--row {
 		display: flex;
 		align-items: center;
 		gap: var(--space-5);
 		padding: var(--space-3) 0;
 	}
-	.row.outcome {
+	.rg-card-rule-rows--row.rg-card-rule-rows--outcome {
 		justify-content: space-between;
 	}
-	.row.outcome .symbol-stack {
+	.rg-card-rule-rows--row.rg-card-rule-rows--outcome .rg-card-rule-rows--symbol-stack {
 		order: 1;
 	}
-	.row + .row {
+	.rg-card-rule-rows--row + .rg-card-rule-rows--row {
 		border-top: 1px solid var(--card-line-soft);
 	}
-	.row.trigger,
-	.row.optional {
+	.rg-card-rule-rows--row.rg-card-rule-rows--trigger,
+	.rg-card-rule-rows--row.rg-card-rule-rows--optional {
 		padding: var(--space-4);
 		background: var(--card-raised);
 		border: 1px solid var(--card-line-soft);
 	}
-	.row.optional {
+	.rg-card-rule-rows--row.rg-card-rule-rows--optional {
 		background: var(--card-condition);
 		border-inline: 0;
 	}
-	.symbol-stack,
-	.resource-quad {
+	.rg-card-rule-rows--symbol-stack,
+	.rg-card-rule-rows--resource-quad {
 		display: grid;
 		gap: var(--space-2);
 	}
-	.symbol-stack {
+	.rg-card-rule-rows--symbol-stack {
 		flex: none;
 	}
-	.resource-quad {
+	.rg-card-rule-rows--resource-quad {
 		grid-template-columns: repeat(2, auto);
 	}
-	.row.exchange {
+	.rg-card-rule-rows--row.rg-card-rule-rows--exchange {
 		background: var(--card-condition);
 		padding: var(--space-4);
 	}
-	.no-conquest {
+	.rg-card-rule-rows--no-conquest {
 		position: relative;
 		display: grid;
 		place-items: center;
 	}
-	.symbols .no-conquest img {
+	.rg-card-rule-rows--symbols .rg-card-rule-rows--no-conquest img {
 		width: 38px;
 		height: 38px;
 	}
-	.no-conquest::after {
+	.rg-card-rule-rows--no-conquest::after {
 		content: '';
 		position: absolute;
 		width: 100%;
@@ -173,7 +179,7 @@
 		transform: rotate(-45deg);
 		box-shadow: 0 0 1px var(--card-ink);
 	}
-	.symbols {
+	.rg-card-rule-rows--symbols {
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
@@ -187,58 +193,58 @@
 		--gold: var(--card-title);
 		white-space: nowrap;
 	}
-	.lines {
+	.rg-card-rule-rows--lines {
 		display: grid;
 		grid-template-columns: repeat(5, 7px);
 		grid-template-rows: repeat(5, 7px);
 		gap: 1px;
 	}
-	.lines i {
+	.rg-card-rule-rows--lines i {
 		background: var(--card-control);
 	}
-	.lines i.line {
+	.rg-card-rule-rows--lines i.rg-card-rule-rows--line {
 		background: var(--card-line-strong);
 	}
-	.lines i.origin {
+	.rg-card-rule-rows--lines i.rg-card-rule-rows--origin {
 		background: var(--card-title);
 		outline: 1px solid var(--card-accent);
 	}
-	.symbols .arrow {
+	.rg-card-rule-rows--symbols .rg-card-rule-rows--arrow {
 		font-size: var(--font-size-5xl);
 		line-height: 1;
 		color: var(--card-title);
 		text-shadow: 0 1px 2px var(--card-line-strong);
 	}
-	.symbols :global(.rg-arts-symbol),
-	.symbols img {
+	.rg-card-rule-rows--symbols :global(.rg-arts-symbol),
+	.rg-card-rule-rows--symbols img {
 		filter: drop-shadow(0 1px 1px var(--card-line-strong));
 	}
-	.symbols img {
+	.rg-card-rule-rows--symbols img {
 		width: 22px;
 		height: 22px;
 		image-rendering: pixelated;
 	}
-	.symbols.compact {
+	.rg-card-rule-rows--symbols.rg-card-rule-rows--compact {
 		gap: 1px;
 	}
-	.symbols.compact img {
+	.rg-card-rule-rows--symbols.rg-card-rule-rows--compact img {
 		width: 17px;
 		height: 17px;
 	}
-	.row strong {
+	.rg-card-rule-rows--row strong {
 		text-transform: uppercase;
 		display: block;
 		color: var(--card-accent);
 		font-size: var(--font-size-sm);
 	}
-	.action {
+	.rg-card-rule-rows--action {
 		width: 22px;
 		height: 22px;
 		vertical-align: middle;
 		image-rendering: pixelated;
 		margin-inline-end: var(--space-2);
 	}
-	.row p {
+	.rg-card-rule-rows--row p {
 		margin: var(--space-1) 0 0;
 		font-size: var(--font-size-base);
 		line-height: 1.3;

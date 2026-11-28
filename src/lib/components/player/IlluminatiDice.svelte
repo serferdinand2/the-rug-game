@@ -1,9 +1,15 @@
 <!-- The same three dice occupy these squares in setup, in a live game and in the workbench. -->
+<script module>
+	/** @typedef {{marks?: import('../../civ-card.js').CivCardView['marks']}} IlluminatiDiceOwnProps */
+	/** @typedef {IlluminatiDiceOwnProps & import('svelte/elements').HTMLAttributes<HTMLElement>} IlluminatiDiceProps */
+	/** @example <IlluminatiDice /> */
+</script>
+
 <script>
 	import CardSlot from './CardSlot.svelte';
 	import { artUrl } from '../../ui.js';
-	/** @type {{marks?: import('../../civ-card.js').CivCardView['marks']}} */
-	let { marks } = $props();
+	/** @type {IlluminatiDiceProps} */
+	let { marks , ...attr } = $props();
 	const dice = [
 		{ id: 'black', name: 'Black conquer' },
 		{ id: 'red', name: 'Red conquer' },
@@ -11,11 +17,11 @@
 	];
 </script>
 
-<p>
+<p {...attr} class="rg-illuminati-dice {attr.class ?? ''}">
 	At setup, draw 3 tapestry cards and keep 1. Place these three dice on your
 	mat.
 </p>
-<div class="dice">
+<div class="rg-illuminati-dice--dice">
 	{#each dice as die (die.id)}
 		{@const present =
 			marks === undefined || !!marks['die-' + die.id]?.includes('token')}
@@ -36,13 +42,13 @@
 	p {
 		margin: 0 0 var(--space-4);
 	}
-	.dice {
+	.rg-illuminati-dice--dice {
 		display: flex;
 		justify-content: space-evenly;
 		gap: var(--space-3);
 		margin-bottom: var(--space-6);
 	}
-	.dice > div {
+	.rg-illuminati-dice--dice > div {
 		display: grid;
 		justify-items: center;
 		gap: var(--space-2);

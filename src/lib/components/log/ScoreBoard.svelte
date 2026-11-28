@@ -46,7 +46,7 @@
 				<span class="rg-score-board--who">
 					{#if collapsible}<button
 							type="button"
-							class="disclose"
+							class="rg-score-board--disclose"
 							aria-expanded={open === row.seat}
 							aria-controls={uid + '-' + row.seat}
 							onclick={() =>
@@ -82,7 +82,7 @@
 </ol>
 
 <style>
-	.disclose {
+	.rg-score-board--disclose {
 		align-self: flex-start;
 		background: none;
 		border: 0;
@@ -92,7 +92,7 @@
 		font-weight: var(--weight-bold);
 		text-align: left;
 	}
-	.disclose span {
+	.rg-score-board--disclose span {
 		color: var(--gold);
 	}
 	.rg-score-board {

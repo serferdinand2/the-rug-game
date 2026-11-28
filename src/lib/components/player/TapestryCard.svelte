@@ -92,7 +92,7 @@
 			<img
 				src={artUrl(`tapestry/${card.art}`)}
 				alt="" />
-			<div class="portrait-info">
+			<div class="rg-tapestry-card--portrait-info">
 				{#if timing}
 					<span
 						class="rg-tapestry-layout--timing rg-tapestry-layout--timing-{timing}"
@@ -102,8 +102,8 @@
 		</div>
 		<div
 			class="rg-tapestry-layout--copy"
-			class:revised={!previousLayout}>
-			{#if plot}<div class="printed-plots">
+			class:rg-tapestry-card--revised={!previousLayout}>
+			{#if plot}<div class="rg-tapestry-card--printed-plots">
 					<PlotCardGrid
 						card={plot}
 						plotSize={32} />
@@ -120,7 +120,7 @@
 				>{/if}
 			<!-- F&F's charms (#39), awaiting review: each side in words, under a teal tag on that edge. -->
 			<div
-				class:charms={!previousLayout &&
+				class:rg-tapestry-card--charms={!previousLayout &&
 					!!card.charms?.left &&
 					!!card.charms?.right}>
 				{#if card.charms?.left}<span
@@ -152,24 +152,24 @@
 </div>
 
 <style>
-	.printed-plots {
+	.rg-tapestry-card--printed-plots {
 		display: flex;
 		justify-content: center;
 		padding: var(--space-3) 0 var(--space-6);
 	}
-	.portrait-info {
+	.rg-tapestry-card--portrait-info {
 		display: contents;
 	}
-	.revised {
+	.rg-tapestry-card--revised {
 		padding-top: var(--space-4);
 		padding-inline: 0;
 	}
-	.charms {
+	.rg-tapestry-card--charms {
 		display: grid;
 		grid-template-columns: repeat(2, minmax(0, 1fr));
 		gap: var(--space-3);
 	}
-	.charms :global(.rg-tapestry-layout--charm-right) {
+	.rg-tapestry-card--charms :global(.rg-tapestry-layout--charm-right) {
 		text-align: right;
 	}
 </style>

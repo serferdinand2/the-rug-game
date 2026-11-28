@@ -150,7 +150,7 @@
 <!-- The play look draws the player's marks in --player-1; a seat's card draws them in that seat's colour. -->
 <div
 	{...attr}
-	class:revised={!previousLayout}
+	class:rg-civilization-card--revised={!previousLayout}
 	class="rg-civilization-card {attr.class ?? ''}"
 	style:--player-1={seat !== undefined && seat !== 1
 		? playerColor(seat)
@@ -223,14 +223,14 @@
 			{:else if section.pattern === 'technologyTransfer'}
 				<CardTechnologyTransfer {...section.props} />
 			{:else if section.pattern === 'effects' && !previousLayout && RULE_LAYOUTS[id]?.family === 'civ'}
-				<div class="revised-rules">
-					{#if id === 'illuminati'}<IlluminatiDice
+				<div class="rg-civilization-card--revised-rules">
+					{#if RULE_LAYOUTS[id]?.name === 'Illuminati'}<IlluminatiDice
 							marks={cardView?.marks} />{/if}
-					{#if id === 'merfolk'}<SubmergedCards
+					{#if RULE_LAYOUTS[id]?.name === 'Merfolk'}<SubmergedCards
 							count={cardView?.marks.submerged?.length ??
 								0} />{/if}
 					<CardRuleRows rows={RULE_LAYOUTS[id].rows} />
-					{#if id === 'psionics'}<PsionicsIncome />{/if}
+					{#if RULE_LAYOUTS[id]?.name === 'Psionics'}<PsionicsIncome />{/if}
 				</div>
 			{:else if section.pattern === 'effects'}
 				<CardEffectList above={section.above}>
@@ -279,23 +279,23 @@
 
 <style>
 	/* Match the revised rules hierarchy while keeping each playable slot and pictogram. */
-	.revised :global(.rg-card-effect-box) {
+	.rg-civilization-card--revised :global(.rg-card-effect-box) {
 		background: var(--card-raised);
 		border-color: var(--card-line-soft);
 	}
-	.revised :global(.rg-card-effect-box--title) {
+	.rg-civilization-card--revised :global(.rg-card-effect-box--title) {
 		color: var(--card-accent);
 		font-size: var(--font-size-sm);
 	}
-	.revised :global(.rg-card-effect-box--body) {
+	.rg-civilization-card--revised :global(.rg-card-effect-box--body) {
 		font-size: var(--font-size-base);
 		line-height: 1.3;
 	}
-	:global(.rg-card-frame--body) + .revised-rules {
+	.rg-civilization-card--revised-rules {
 		padding-top: 0;
 		--first-rule-padding: 0px;
 	}
-	.revised-rules {
+	.rg-civilization-card--revised-rules {
 		padding: var(--space-4) var(--space-6);
 	}
 	/* The Militants' instruction under their rows. */
