@@ -1,6 +1,6 @@
 <!-- PsionicsIncome displays card information. -->
 <script module>
-	/** @typedef {{}} PsionicsIncomeOwnProps */
+	/** @typedef {Object} PsionicsIncomeOwnProps */
 	/** @typedef {PsionicsIncomeOwnProps & import('svelte/elements').HTMLAttributes<HTMLElement>} PsionicsIncomeProps */
 	/** @example <PsionicsIncome /> */
 </script>

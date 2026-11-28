@@ -1,6 +1,6 @@
 <!-- Printed terrain rewards in the same order and with the same mapping used to resolve the card. -->
 <script module>
-	/** @typedef {{}} TerrainResourceKeyOwnProps */
+	/** @typedef {Object} TerrainResourceKeyOwnProps */
 	/** @typedef {TerrainResourceKeyOwnProps & import('svelte/elements').HTMLAttributes<HTMLElement>} TerrainResourceKeyProps */
 	/** @example <TerrainResourceKey /> */
 </script>

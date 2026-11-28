@@ -1,6 +1,6 @@
 <!-- CardText displays card information. -->
 <script module>
-	/** @typedef {{text?:string}} CardTextOwnProps */
+	/** @typedef {Object} CardTextOwnProps */
 	/** @typedef {CardTextOwnProps & import('svelte/elements').HTMLAttributes<HTMLElement>} CardTextProps */
 	/** @example <CardText /> */
 </script>
