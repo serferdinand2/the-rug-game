@@ -14,16 +14,16 @@
 	const trackColors = { exploration: 'var(--card-exploration-text)', technology: 'var(--card-technology-text)', science: 'var(--card-science-text)', military: 'var(--card-military-text)', arts: 'var(--card-arts-text)' };
 </script>
 
-<span {...attr} class="rg-card-text {attr.class ?? ''}">
 {#each parts as part}{#if part.named}<span
-			class="rg-card-text--name"
+			{...attr}
+			class="rg-card-text--name {attr.class ?? ''}"
 			class:rg-card-text--track={!!part.track}
 			data-track={part.track}
 			style:--track-glow={part.track ? `var(--${part.track})` : undefined}
 			style:color={part.track
 				? trackColors[part.track]
 				: undefined}>{part.text}</span
-		>{:else}{part.text}{/if}{/each}</span>
+		>{:else}{part.text}{/if}{/each}
 
 <style>
 	.rg-card-text--name {

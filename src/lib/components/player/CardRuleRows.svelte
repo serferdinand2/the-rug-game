@@ -1,6 +1,10 @@
 <!-- Timing, restrictions, exchanges and scoring share the same rows on both card families. -->
 <script module>
-	/** @typedef {{rows: import('../../cards/rule-layouts.js').RuleRow[], storedSpace?: number, ally?: {seat: import('../../ui.js').Seat,name:string}|null}} CardRuleRowsOwnProps */
+	/** @typedef {Object} CardRuleRowsOwnProps
+ * @property {import('../../cards/rule-layouts.js').RuleRow[]} rows
+ * @property {number} [storedSpace]
+ * @property {any | null} [ally]
+ */
 	/** @typedef {CardRuleRowsOwnProps & import('svelte/elements').HTMLAttributes<HTMLElement>} CardRuleRowsProps */
 	/** @example <CardRuleRows /> */
 </script>

@@ -98,7 +98,7 @@
 	/** The card civilizations draw live state in play; the illustration is a sample view drawn the same way. */
 	const liveCard = $derived(live !== null && CARD_CIVS.includes(id));
 	const cardView = $derived(
-		liveCard ? live : state === 'play' ? (SAMPLE_VIEWS[id] ?? null) : null
+		liveCard ? live : state !== 'play' ? null : (SAMPLE_VIEWS[id] ?? null)
 	);
 	const recipe = $derived(civCard(id, { version, view: cardView }));
 
