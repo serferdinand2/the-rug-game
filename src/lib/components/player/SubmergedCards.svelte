@@ -1,6 +1,8 @@
 <!-- SubmergedCards displays card information. -->
 <script module>
-	/** @typedef {Object} SubmergedCardsOwnProps */
+	/** @typedef {Object} SubmergedCardsOwnProps
+ * @property {number} count
+ */
 	/** @typedef {SubmergedCardsOwnProps & import('svelte/elements').HTMLAttributes<HTMLElement>} SubmergedCardsProps */
 	/** @example <SubmergedCards /> */
 </script>

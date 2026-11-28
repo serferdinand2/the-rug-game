@@ -1,6 +1,8 @@
 <!-- The same three dice occupy these squares in setup, in a live game and in the workbench. -->
 <script module>
-	/** @typedef {Object} IlluminatiDiceOwnProps */
+	/** @typedef {Object} IlluminatiDiceOwnProps
+ * @property {import('../../civ-card.js').CivCardView['marks']} [marks]
+ */
 	/** @typedef {IlluminatiDiceOwnProps & import('svelte/elements').HTMLAttributes<HTMLElement>} IlluminatiDiceProps */
 	/** @example <IlluminatiDice /> */
 </script>
