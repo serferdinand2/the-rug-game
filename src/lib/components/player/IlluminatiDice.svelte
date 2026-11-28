@@ -22,6 +22,7 @@
 <p {...attr} class="rg-illuminati-dice {attr.class ?? ''}">
 	At setup, draw 3 tapestry cards and keep 1. Place these three dice on your
 	mat.
+	{#if marks && !['black', 'red', 'science'].some(id => marks['die-' + id]?.includes('token'))}No die here.{/if}
 </p>
 <div class="rg-illuminati-dice--dice">
 	{#each dice as die (die.id)}
