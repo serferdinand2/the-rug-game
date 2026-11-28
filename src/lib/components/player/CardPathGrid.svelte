@@ -36,6 +36,7 @@
 </script>
 
 <script>
+	import CardText from './CardText.svelte';
 	import CardResource from './CardResource.svelte';
 	import CardSlot from './CardSlot.svelte';
 	import PlayerToken from './PlayerToken.svelte';
@@ -157,8 +158,8 @@
 				>{#if space.gain}+ <CardResource
 						symbol={space.gain} />{:else if space.picture}<img
 						src={space.picture}
-						alt="" /><span>{space.text}</span
-					>{:else}{space.text}{/if}</CardSlot>
+						alt="" /><span><CardText text={space.text} /></span
+					>{:else}<CardText text={space.text} />{/if}</CardSlot>
 		{/each}
 	</div>
 	<div class="rg-card-path-grid--start">

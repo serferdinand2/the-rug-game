@@ -31,6 +31,7 @@
 </script>
 
 <script>
+	import CardText from './CardText.svelte';
 	import CardSlot from './CardSlot.svelte';
 	import { ComponentEvent } from '../../component-event.js';
 	import { spotChoice } from '../../card-spots.js';
@@ -66,8 +67,8 @@
 	{#each categories as category (category.id)}
 		<div class="rg-card-prediction-tracks--category">
 			<div class="rg-card-prediction-tracks--label">
-				{category.label}{#if category.note}
-					<small>{category.note}</small>{/if}
+				<CardText text={category.label} />{#if category.note}
+					<small><CardText text={category.note} /></small>{/if}
 			</div>
 			<div
 				class="rg-card-prediction-tracks--numbers"

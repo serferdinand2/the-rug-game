@@ -37,6 +37,7 @@
 </script>
 
 <script>
+	import CardText from './CardText.svelte';
 	/** @type {CardScoreLadderProps} */
 	let {
 		steps,
@@ -65,8 +66,9 @@
 			<div class="rg-card-score-ladder--example">
 				{#each example.pictures as picture, index (index)}<img
 						src={picture}
-						alt="" />{/each}<span>{example.text}</span><b
-					>{example.result}</b>
+						alt="" />{/each}<span
+					><CardText text={example.text} /></span
+				><b>{example.result}</b>
 			</div>
 		{/if}
 	</div>

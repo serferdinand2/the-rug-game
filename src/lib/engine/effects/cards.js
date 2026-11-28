@@ -19,7 +19,7 @@ import { BUILDING_IDS } from '../data/ids.js';
 import { artsInPlay, tracksOf } from '../tracks-in-play.js';
 import { ALL_LANDMARKS } from '../data/landmarks.js';
 import { MAPS } from '../data/maps.js';
-import { TERRITORY_TILES } from '../data/territory-tiles.js';
+import { LAND_RESOURCES, TERRITORY_TILES } from '../data/territory-tiles.js';
 import { TRACKS } from '../data/tracks.js';
 import { building } from './building.js';
 import { gainResources } from './gain.js';
@@ -28,17 +28,6 @@ import { drawTileFor } from './tile-uses.js';
 
 /** @typedef {import('../data/ids.js').TrackId} TrackId */
 /** @typedef {import('../data/ids.js').ResourceId} ResourceId */
-
-/**
- * The resource each land terrain gives for Colonialism (02 §3).
- * @type {Readonly<Record<string, ResourceId>>}
- */
-const LAND_RESOURCES = Object.freeze({
-	mountain: 'worker',
-	grassland: 'culture',
-	forest: 'food',
-	desert: 'coin',
-});
 
 /** How many more territories Revolution may take after the first (02 §3: 1 to 3 in all). */
 export const REVOLUTION_MORE = 2;

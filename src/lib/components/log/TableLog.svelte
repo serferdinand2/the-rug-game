@@ -12,7 +12,8 @@
 	/**
 	 * Properties of the TableLog component itself.
 	 * @typedef {Object} TableLogOwnProps
-	 * @property {TableLogEntry[]} entries - Oldest first
+	 * @property {import('../../log.js').LogEntry[]} entries - Oldest first
+	 * @property {import('../../engine/data/ids.js').VersionId} [version='current'] - Rules version for civilization previews
 	 * @property {string} [empty='Nothing has happened yet.'] - Shown while there are no entries
 	 */
 
@@ -31,7 +32,12 @@
 	import { playerColor } from '../../ui.js';
 
 	/** @type {TableLogProps} */
-	let { entries, empty = 'Nothing has happened yet.', ...attr } = $props();
+	let {
+		entries,
+		version = 'current',
+		empty = 'Nothing has happened yet.',
+		...attr
+	} = $props();
 
 	/** The folded turns the reader opened, by their divider's number; 0 for the lines before the first turn. */
 	let opened = $state(/** @type {number[]} */ ([]));
@@ -71,6 +77,22 @@
 	};
 </script>
 
+{#snippet words(/** @type {import('../../log.js').LogEntry} */ entry)}
+	{#if entry.parts}
+		{#each entry.parts as part}
+			{#if part.object}
+				<button
+					type="button"
+					class="rg-table-log--object"
+					title={part.text}
+					data-log-kind={part.object.kind}
+					data-log-id={part.object.id}
+					data-log-version={version}>{part.text}</button>
+			{:else}{part.text}{/if}
+		{/each}
+	{:else}{entry.text}{/if}
+{/snippet}
+
 {#snippet line(
 	/** @type {import('../../log.js').LogEntry} */ entry,
 	/** @type {number} */ index = 0,
@@ -97,7 +119,7 @@
 			<i
 				class="rg-table-log--mark"
 				aria-hidden="true"></i>
-			<span>{entry.text}</span>
+			<span>{@render words(entry)}</span>
 		</li>
 	{/if}
 {/snippet}
@@ -123,16 +145,16 @@
 					<i
 						class="rg-table-log--mark"
 						aria-hidden="true"></i>
-					<button
-						type="button"
-						class="rg-table-log--fold-button"
-						aria-expanded="false"
-						onclick={() => openHandler(turn.head?.seq ?? 0)}
-						><span class="rg-table-log--fold-text"
-							>{turn.lead.text}</span
-						><span class="rg-table-log--more"
-							>+{turn.lines.length - 1} more</span
-						></button>
+					<div class="rg-table-log--fold-line">
+						<span class="rg-table-log--fold-text"
+							>{@render words(turn.lead)}</span>
+						<button
+							type="button"
+							class="rg-table-log--fold-button rg-table-log--more"
+							aria-expanded="false"
+							onclick={() => openHandler(turn.head?.seq ?? 0)}
+							>+{turn.lines.length - 1} more</button>
+					</div>
 				</li>
 			{:else}
 				{#each turn.lines as entry, index (entry.seq)}
@@ -194,29 +216,39 @@
 	}
 
 	/* A folded turn: its main event and how many lines it hides, opened by a click. */
-	.rg-table-log--fold-button {
+	.rg-table-log--fold-line {
 		display: flex;
 		align-items: baseline;
 		gap: var(--space-4);
 		min-width: 0;
+	}
+
+	.rg-table-log--fold-button,
+	.rg-table-log--object {
 		padding: 0;
 		border: 0;
 		background: none;
-		color: var(--muted);
 		font: inherit;
 		text-align: left;
-		cursor: pointer;
 	}
 
-	.rg-table-log--fold-button:hover .rg-table-log--fold-text,
-	.rg-table-log--fold-button:focus-visible .rg-table-log--fold-text {
-		color: var(--text);
+	.rg-table-log--object {
+		max-width: 100%;
+		color: var(--gold);
+		cursor: help;
+		text-decoration: underline;
+		text-decoration-color: var(--line-strong);
+		text-underline-offset: 0.15em;
+	}
+
+	.rg-table-log--object:is(:hover, :focus-visible) {
+		text-decoration-color: currentColor;
 	}
 
 	.rg-table-log--fold-text {
 		flex: 1;
 		min-width: 0;
-		transition: color var(--duration-fast) var(--ease);
+		color: var(--muted);
 	}
 
 	.rg-table-log--more {

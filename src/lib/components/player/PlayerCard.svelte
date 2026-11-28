@@ -47,6 +47,7 @@
 </script>
 
 <script>
+	import CardText from './CardText.svelte';
 	import Badge from '../ui/Badge.svelte';
 	import ResourceChip from './ResourceChip.svelte';
 	import { ComponentEvent } from '../../component-event.js';
@@ -170,7 +171,8 @@
 			<span
 				class="rg-player-card--track"
 				style:--rg-player-card-track={trackColor(track.id)}>
-				<span class="rg-player-card--track-name">{track.name}</span>
+				<span class="rg-player-card--track-name"
+					><CardText text={track.name} /></span>
 				<i
 					class="rg-player-card--track-rule"
 					aria-hidden="true"></i>

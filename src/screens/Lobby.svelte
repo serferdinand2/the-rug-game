@@ -43,6 +43,7 @@
 		settingsLock,
 		toggleVariant,
 		variantRows,
+		withoutArtsTrack,
 	} from '../lib/lobby.js';
 
 	/** @typedef {import('../lib/component-event.js').ComponentEvent} ComponentEvent */
@@ -90,24 +91,30 @@
 	 */
 	const expansionsChangeHandler = (event) => {
 		store.configure((/** @type {any} */ table) => {
-			const variants = table.options.variants.filter((/** @type {string} */ id) => {
-				const requiredExpansion = config?.variants?.find(
-					(/** @type {{id:string, expansion:string}} */ variant) => variant.id === id
-				)?.expansion;
-				return !requiredExpansion || event.value.includes(requiredExpansion);
-			});
+			const variants = table.options.variants.filter(
+				(/** @type {string} */ id) => {
+					const requiredExpansion = config?.variants?.find(
+						(
+							/** @type {{id:string, expansion:string}} */ variant
+						) => variant.id === id
+					)?.expansion;
+					return (
+						!requiredExpansion ||
+						event.value.includes(requiredExpansion)
+					);
+				}
+			);
 			const hasBot = table.seats.some(
 				(/** @type {{kind:string}} */ seat) =>
 					seat.kind === 'automa' || seat.kind === 'shadow'
 			);
-			if (
-				hasBot &&
-				event.value.includes('aa') &&
-				!variants.includes('no-arts-track')
-			) {
-				variants.push('no-arts-track');
-			}
-			return { expansions: event.value, variants };
+			return {
+				expansions: event.value,
+				variants:
+					hasBot && event.value.includes('aa')
+						? withoutArtsTrack(variants)
+						: variants,
+			};
 		});
 	};
 
@@ -126,11 +133,22 @@
 		const on = event.value === 'yes';
 		// Built from the table the server has, so two quick choices both count.
 		store.configure((/** @type {any} */ table) => {
+			if (id === 'no-arts-track' && on) {
+				return { variants: withoutArtsTrack(table.options.variants) };
+			}
+			if (
+				id === 'either-science-die' &&
+				on &&
+				table.options.variants.includes('no-arts-track')
+			) {
+				return {};
+			}
 			if (
 				id === 'no-arts-track' &&
 				!on &&
 				table.seats.some(
-					(/** @type {{kind:string}} */ seat) => seat.kind === 'automa' || seat.kind === 'shadow'
+					(/** @type {{kind:string}} */ seat) =>
+						seat.kind === 'automa' || seat.kind === 'shadow'
 				)
 			) {
 				return {};
@@ -138,7 +156,11 @@
 			return {
 				variants: toggleVariant(table.options.variants, id, on).filter(
 					(variant) =>
-						!(id === 'no-arts-track' && !on && variant === 'twin-impact')
+						!(
+							id === 'no-arts-track' &&
+							!on &&
+							variant === 'twin-impact'
+						)
 				),
 			};
 		});
@@ -192,9 +214,7 @@
 					},
 				],
 				...(table.options.expansions.includes('aa') && {
-					variants: table.options.variants.includes('no-arts-track')
-						? table.options.variants
-						: [...table.options.variants, 'no-arts-track'],
+					variants: withoutArtsTrack(table.options.variants),
 				}),
 			};
 		});
@@ -215,12 +235,9 @@
 			);
 			return {
 				bots,
-				...(table.options.expansions.includes('aa') && {
-					variants: variants.includes('no-arts-track')
-						? variants
-						: [...variants, 'no-arts-track'],
-				}),
-				...(!table.options.expansions.includes('aa') && { variants }),
+				variants: table.options.expansions.includes('aa')
+					? withoutArtsTrack(variants)
+					: variants,
 			};
 		});
 	};
@@ -297,8 +314,13 @@
 				class="rg-lobby--action-panel"
 				aria-label="Table actions">
 				<p class="rg-lobby--action-text">
-					Start the game, mark yourself<br />as ready, or leave the
-					table!
+					{hosting
+						? online
+							? 'Mark yourself ready, then start when everyone is ready.'
+							: 'Set up the seats, then start the game.'
+						: online
+							? 'Mark yourself ready when you’re set to play.'
+							: 'The host starts the game.'}
 				</p>
 				<div class="rg-lobby--actions">
 					{#if hosting}
@@ -359,9 +381,11 @@
 								<BotSettings
 									kind={room.seats[slot.seat - 1].kind}
 									level={room.seats[slot.seat - 1].level ?? 2}
-									unavailableLevels={
-										room.options.expansions.includes('aa') ? [4] : []
-									}
+									unavailableLevels={room.options.expansions.includes(
+										'aa'
+									)
+										? [4]
+										: []}
 									unavailableLevelReason="Arts & Architecture's level 4 income card is unverified (R57); see research issue #186."
 									unavailable={otherBotKinds(
 										room.seats,

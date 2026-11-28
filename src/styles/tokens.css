@@ -32,6 +32,7 @@
 	--science: #579274;
 	--technology: #b57a3b;
 	--military: #a94f4f;
+	--guide-highlight: #df303b;
 	--arts: #7b5aa6; /* Arts & Architecture's arts track: violet, as its brush symbol (owner, #35 part 4) */
 
 	/* ---------- Colour: Arts & Architecture's pieces (#35 part 4) ---------- */
@@ -277,6 +278,7 @@
 	--card-raised: #f0e2bf;
 	/* Technology and Tapestry frames (Second Tapestry UI card study, 2026-10-26). */
 	--card-exploration-text: #315f78;
+	--card-arts-text: #694482;
 	--card-science-text: #315f48;
 	--card-technology-text: #70491f;
 	--card-military-text: #823d3d;
@@ -357,6 +359,7 @@
 	--card-paper: #2b241b;
 	--card-raised: #3a3125;
 	--card-exploration-text: #8cc3e2;
+	--card-arts-text: #d6abea;
 	--card-science-text: #93cdab;
 	--card-technology-text: #e3ab6c;
 	--card-military-text: #ec958e;
@@ -374,4 +377,9 @@
 	--card-art-frame: #0c0906;
 	--card-title-shadow: #000000;
 	--card-back: #3a2a17;
+}
+
+/* Size a single printed track label to the content width of its card square. */
+[data-track] {
+	--font-size-card-track-fit: min(1em, calc(98cqi / var(--track-name-width, 7.7)));
 }

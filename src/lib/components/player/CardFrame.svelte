@@ -133,6 +133,14 @@
 		align-items: start;
 		gap: 12px;
 		padding: 12px;
+		border-bottom: 1px solid var(--card-line);
+		margin-bottom: 12px;
+	}
+	.rg-card-frame--body:has(+ .rg-card-frame--foot) {
+		margin-bottom: 0;
+	}
+	.rg-card-frame--body + :global(*) {
+		border-top-width: 0;
 	}
 	/* The wide stage: the picture across the card, cropped to a band round its middle, with the overlay on it. */
 	.rg-card-frame--body-stage {

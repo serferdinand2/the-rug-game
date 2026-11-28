@@ -32,7 +32,7 @@ const source = (name) =>
 const snippet = (markup) => createRawSnippet(() => ({ render: () => markup }));
 
 /** A server render's markup without Svelte's hydration comments. @param {{ body: string }} result */
-const html = (result) => result.body.replace(/<!--[\s\S]*?-->/g, '');
+const html = (result) => result.body.replace(/<!--[\s\S]*?-->/g, '').replace(/<span class="rg-card-text--name[^"]*"[^>]*>([^<]*)<\/span>/g, '$1');
 
 /** The primitives this issue has given data, state props and their own styles so far. */
 const DONE = ['CardResource', 'CardClarity', 'CardEffectBox', 'CardEffectList'];

@@ -199,6 +199,9 @@
 	padding: 0 12px;
 }
 .rg-tapestry-layout--portrait {
+	margin-inline: -12px;
+	padding-inline: 12px;
+	border-bottom: 1px solid var(--card-line);
 	display: grid;
 	grid-template-columns: 160px minmax(0, 1fr);
 	gap: 10px;
@@ -248,7 +251,6 @@
 	align-self: stretch;
 	margin: 0;
 	padding: 18px 10px 24px;
-	border-top: 1px solid var(--card-line);
 	font-size: 15px;
 	line-height: 1.42;
 }

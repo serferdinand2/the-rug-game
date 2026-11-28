@@ -22,11 +22,27 @@
 </script>
 
 <script>
+	import CardText from '../player/CardText.svelte';
 	import { tick } from 'svelte';
 	import { clockTime } from '../../now.svelte.js';
 	import { placeTooltip, tooltipText } from '../../tooltip.js';
 	import LandmarkHoverDetail from '../board/LandmarkHoverDetail.svelte';
 	import AutomaHexPattern from '../player/AutomaHexPattern.svelte';
+	import AutomaDecisionCard from '../player/AutomaDecisionCard.svelte';
+	import CapitalMatFace from '../player/CapitalMatFace.svelte';
+	import CivilizationCard from '../player/CivilizationCard.svelte';
+	import LandmarkCard from '../player/LandmarkCard.svelte';
+	import MasterpieceCard from '../player/MasterpieceCard.svelte';
+	import TapestryCard from '../player/TapestryCard.svelte';
+	import TechnologyCard from '../player/TechnologyCard.svelte';
+	import TerritoryTile from '../player/TerritoryTile.svelte';
+	import { tilePreview } from '../../area/explore.js';
+	import { spaceTileArt } from '../../area/terrain.js';
+	import { spaceWords } from '../../board.js';
+	import { landmarkCardData } from '../../cards/game-cards.js';
+	import { masterpieceCardData } from '../../cards/masterpiece-text.js';
+	import { shelfFace } from '../../prompts.js';
+	import { artUrl } from '../../ui.js';
 
 	/** @type {TooltipProps} */
 	let {
@@ -48,6 +64,11 @@
 	let followed = $state('');
 	let followedLandmark = $state('');
 	let followedPattern = $state(0);
+	let followedObject = $state(
+		/** @type {{kind: string, id: string, version: 'current' | 'original'} | null} */ (
+			null
+		)
+	);
 	let open = $state(false);
 	let place = $state(
 		/** @type {import('../../tooltip.js').TooltipPlace | null} */ (null)
@@ -203,6 +224,7 @@
 		followedLandmark = target.getAttribute('data-landmark') ?? '';
 		followedPattern =
 			Number(target.getAttribute('data-automa-pattern')) || 0;
+		followedObject = logObject(target);
 		const title = target.getAttribute('title');
 		// The empty title is the hold itself.
 		if (title === '') {
@@ -212,6 +234,7 @@
 			target.removeAttribute(HELD);
 			followed = '';
 			followedLandmark = '';
+			followedObject = null;
 			return;
 		}
 		target.setAttribute(HELD, title);
@@ -229,6 +252,24 @@
 	 */
 	function titled(node) {
 		return node instanceof Element ? node.closest('[title]') : null;
+	}
+
+	/** @param {Element} node */
+	function logObject(node) {
+		const kind = node.getAttribute('data-log-kind');
+		const id = node.getAttribute('data-log-id');
+		if (!kind || !id) {
+			return null;
+		}
+		const version = node.getAttribute('data-log-version');
+		return {
+			kind,
+			id,
+			version:
+				version === 'original'
+					? /** @type {const} */ ('original')
+					: /** @type {const} */ ('current'),
+		};
 	}
 
 	/**
@@ -249,12 +290,20 @@
 		followedLandmark = found.getAttribute('data-landmark') ?? '';
 		followedPattern =
 			Number(found.getAttribute('data-automa-pattern')) || 0;
+		followedObject = logObject(found);
 		found.setAttribute(HELD, title);
 		found.setAttribute('title', '');
 		followed = tooltipText(title);
 		observer?.observe(found, {
 			attributes: true,
-			attributeFilter: ['title', 'data-landmark', 'data-automa-pattern'],
+			attributeFilter: [
+				'title',
+				'data-landmark',
+				'data-automa-pattern',
+				'data-log-kind',
+				'data-log-id',
+				'data-log-version',
+			],
 		});
 		timer = setTimeout(show, warm ? 0 : delay);
 	}
@@ -282,6 +331,7 @@
 		place = null;
 		followedLandmark = '';
 		followedPattern = 0;
+		followedObject = null;
 	}
 
 	/** Opens the tooltip unseen, measures it, then places it by its element and fades it in. */
@@ -313,6 +363,8 @@
 			? attr.class
 			: ''}"
 		class:rg-tooltip--placed={placement === 'inline' || Boolean(place)}
+		class:rg-tooltip--object={placement === 'fixed' &&
+			Boolean(followedObject)}
 		class:rg-tooltip--pattern={placement === 'fixed' &&
 			followedPattern >= 1 &&
 			followedPattern <= 10}
@@ -321,7 +373,84 @@
 		<span
 			class="rg-tooltip--arrow"
 			style:left={place ? `${place.arrow}px` : undefined}></span>
-		<span class="rg-tooltip--text">{content}</span>
+		{#if placement === 'fixed' && followedObject}
+			{@const { kind, id, version } = followedObject}
+			{#if kind === 'landmark'}
+				<LandmarkHoverDetail
+					{id}
+					standalone />
+			{:else if kind === 'territory'}
+				<TerritoryTile
+					id={Number(id)}
+					{...tilePreview(Number(id), 0)}
+					size={36} />
+			{:else if kind === 'space-tile' || kind === 'building' || kind === 'track'}
+				<span class="rg-tooltip--piece">
+					<img
+						src={artUrl(
+							kind === 'space-tile'
+								? spaceTileArt(Number(id))
+								: `${kind}/${id}`
+						)}
+						width={kind === 'space-tile' ? 72 : 32}
+						height={kind === 'space-tile' ? 72 : 32}
+						alt="" />
+					<span
+						>{kind === 'space-tile'
+							? `Space tile ${id}`
+							: content}</span>
+				</span>
+			{:else if kind === 'space'}
+				{@const [track, number] = id.split(':')}
+				<b>{content}</b>
+				<div class="rg-tooltip--text">
+					{spaceWords(
+						{ version, variants: [], seats: [] },
+						/** @type {import('../../ui.js').TrackId} */ (track),
+						Number(number)
+					)}
+				</div>
+			{:else}
+				<div
+					class="rg-tooltip--face"
+					inert>
+					{#if kind === 'tech'}
+						<TechnologyCard {id} />
+					{:else if kind === 'tapestry'}
+						<TapestryCard {id} />
+					{:else if kind === 'civ'}
+						<CivilizationCard
+							{id}
+							{version}
+							state="empty" />
+					{:else if kind === 'masterpiece'}
+						{@const card = masterpieceCardData(id)}
+						<MasterpieceCard
+							title={card.title}
+							artwork={card.artwork}>
+							{#snippet effects()}<p>
+									<CardText text={card.text} />
+								</p>{/snippet}
+						</MasterpieceCard>
+					{:else if kind === 'landmark-card'}
+						<LandmarkCard {...landmarkCardData(id)} />
+					{:else if kind === 'mat'}
+						{@const face = shelfFace('mat', id)}
+						{#if typeof face === 'object' && 'plots' in face}
+							<CapitalMatFace
+								name={face.name}
+								plots={face.plots}
+								biome={face.biome}
+								shape={face.shape} />
+						{/if}
+					{:else if kind === 'automa'}
+						<AutomaDecisionCard id={Number(id)} />
+					{/if}
+				</div>
+			{/if}
+		{:else}
+			<span class="rg-tooltip--text">{content}</span>
+		{/if}
 		{#if placement === 'fixed' && followedLandmark}
 			<LandmarkHoverDetail id={followedLandmark} />
 		{/if}
@@ -356,6 +485,25 @@
 	}
 	.rg-tooltip--pattern {
 		width: 320px;
+	}
+	.rg-tooltip--object {
+		max-width: min(440px, calc(100vw - var(--space-8)));
+	}
+
+	.rg-tooltip--face {
+		position: relative;
+		zoom: 0.75;
+	}
+
+	.rg-tooltip--piece {
+		display: flex;
+		align-items: center;
+		gap: var(--space-4);
+	}
+
+	.rg-tooltip--piece img {
+		object-fit: contain;
+		image-rendering: pixelated;
 	}
 
 	.rg-tooltip--inline {

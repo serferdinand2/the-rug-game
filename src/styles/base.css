@@ -58,3 +58,16 @@ a {
 	outline: var(--focus-outline);
 	outline-offset: var(--focus-offset);
 }
+
+/* Keep narrow rules columns readable when a long word reaches their edge. */
+:where(
+	.rg-card-frame,
+	.rg-tech-layout,
+	.rg-tapestry-layout,
+	.rg-landmark-card,
+	.rg-masterpiece-card
+) {
+	hyphens: auto;
+	hyphenate-limit-chars: 7 3 3;
+	overflow-wrap: anywhere;
+}

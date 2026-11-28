@@ -262,7 +262,7 @@ test('two humans can add Shadow Empire but cannot start an incomplete solo compo
 	);
 });
 
-test('room bot choices validate host, seats, types, level and base-only options', () => {
+test('room bot choices validate host, seats, types and level', () => {
 	const room = lobby();
 	assert.throws(() => configure(room, 'stranger', { bots }), /host/);
 	for (const selections of [
@@ -279,15 +279,56 @@ test('room bot choices validate host, seats, types, level and base-only options'
 		assert.throws(() => configure(room, host.id, { bots: selections }));
 	}
 	assert.throws(
-		() => configure(room, host.id, { expansions: ['pp'] }),
-		/base/i
-	);
-	assert.throws(
 		() =>
 			configure(start(room, host.id, seededRandom(1)), host.id, {
 				bots: [],
 			}),
 		/started/i
+	);
+});
+
+test('the lobby can configure and start an expansion game with bots', () => {
+	for (const [expansions, variants] of [
+		[['pp'], []],
+		[['aa'], ['no-arts-track', 'twin-impact']],
+		[['ff'], []],
+		[['pp', 'aa', 'ff'], ['no-arts-track']],
+	]) {
+		const configured = configure(lobby(), host.id, {
+			expansions,
+			variants,
+		});
+		const dealt = start(configured, host.id, seededRandom(31));
+		assert.deepEqual(dealt.game.expansions, expansions);
+		assert.deepEqual(dealt.game.variants, variants);
+	}
+});
+
+test('the lobby rejects unverified bot options while allowing incomplete seating', () => {
+	const room = createRoom('1234abcd', host, { expansions: ['aa'] }, 0);
+	const automa = [{ seat: 2, kind: 'automa', level: 3 }];
+	assert.throws(
+		() => configure(room, host.id, { bots: automa }),
+		/arts track/
+	);
+	const configured = configure(room, host.id, {
+		bots: automa,
+		variants: ['no-arts-track'],
+	});
+	assert.equal(configured.seats[1].kind, 'automa');
+	assert.throws(
+		() =>
+			configure(configured, host.id, {
+				bots: [{ ...automa[0], level: 4 }],
+			}),
+		/level 4/
+	);
+	assert.throws(
+		() =>
+			configure(configured, host.id, {
+				variants: ['no-arts-track', 'twin-impact'],
+			}),
+		/requires a Shadow Empire seat/
 	);
 });
 

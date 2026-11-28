@@ -16,6 +16,7 @@
 </script>
 
 <script>
+	import CardText from './CardText.svelte';
 	import CardBand from './CardBand.svelte';
 	import CardEdition from './CardEdition.svelte';
 	import LandmarkShape from './LandmarkShape.svelte';
@@ -60,7 +61,7 @@
 	</div>
 	<div class="rg-landmark-card--condition">
 		<small>END OF YOUR TURN · GAIN THIS LANDMARK WHEN YOU</small>
-		<p>{condition}</p>
+		<p><CardText text={condition} /></p>
 	</div>
 	<footer class="rg-landmark-card--footer">
 		<CardEdition code={edition} />

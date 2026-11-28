@@ -25,6 +25,7 @@
 </script>
 
 <script>
+	import CardText from './CardText.svelte';
 	import CardResource from './CardResource.svelte';
 	/** @type {CardTerrainRewardsProps} */
 	let { rows, ...attr } = $props();
@@ -42,7 +43,8 @@
 				alt="" /><span class="rg-card-terrain-rewards--name"
 				>{row.name}</span
 			><span class="rg-card-terrain-rewards--effect"
-				>+ <CardResource symbol={row.gain} />; {row.effect}</span>
+				>+ <CardResource symbol={row.gain} />; <CardText
+					text={row.effect} /></span>
 		</li>
 	{/each}
 </ul>

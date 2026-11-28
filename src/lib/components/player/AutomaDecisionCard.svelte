@@ -16,6 +16,7 @@
 </script>
 
 <script>
+	import CardText from './CardText.svelte';
 	import CardFrame from './CardFrame.svelte';
 	import CardBand from './CardBand.svelte';
 	import { automaPatternName } from '../../automa-patterns.js';
@@ -65,11 +66,12 @@
 		</div>
 		{#if role !== 'hex'}
 			<div class="rg-automa-decision-card--metric">
-				<span>Automa track</span><strong>{face.automaTrack}</strong>
+				<span>Automa track</span><strong
+					><CardText text={face.automaTrack} /></strong>
 			</div>
 			<div class="rg-automa-decision-card--metric">
 				<span>Shadow Empire track</span><strong
-					>{face.shadowEmpireTrack}</strong>
+					><CardText text={face.shadowEmpireTrack} /></strong>
 			</div>
 			<div class="rg-automa-decision-card--metric">
 				<span>Income</span><span class="rg-automa-decision-card--value"
@@ -113,7 +115,7 @@
 							? 'Favourite'
 							: undefined}
 						>{track === favouriteTrack ? '★' : ''}</span
-					><span>{trackName(track)}</span>
+					><span><CardText text={trackName(track)} /></span>
 				</li>
 			{/each}
 		</ol>

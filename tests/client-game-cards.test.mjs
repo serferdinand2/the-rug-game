@@ -95,12 +95,12 @@ test('Clocks reads its prerequisite as Technology 2, as the reviewed card does',
 	assert.match(markup, /\/art\/track\/technology\.svg/);
 	assert.match(
 		markup,
-		/rg-tech-layout--track rg-tech-layout--track-technology[^>]*>Technology<\/b>\s*<b>2<\/b>/
+		/rg-tech-layout--track rg-tech-layout--track-technology[\s\S]*?Technology[\s\S]*?<b>2<\/b>/
 	);
 	assert.match(markup, /\/art\/tech\/clocks\.svg/);
 	assert.match(
 		markup,
-		/Gain 1 VP for each space you have advanced on Technology\./
+		/Gain 1 VP for each space you have advanced on[\s\S]*?Technology/
 	);
 });
 
@@ -231,11 +231,11 @@ test('a tapestry card draws its ability and the trap its note, from the engine (
 	const academia = tapestryMarkup(tapestryCardData('academia'));
 	assert.match(
 		academia,
-		/Whenever you invent a tech card or gain a tapestry card, gain 3 VP\./
+		/Whenever you invent a tech card or gain a tapestry card[\s\S]*?Gain 3 VP\./
 	);
 	assert.match(academia, /\/art\/tapestry\/academia\.svg/);
 	const trap = tapestryMarkup(tapestryCardData('trap'));
-	assert.match(trap, /rg-tapestry-layout--note[^>]*>[^<]*10 VP/);
+	assert.match(trap, /income turn[\s\S]*?10 VP/i);
 });
 
 test('the tech and tapestry cards are Svelte markup: no {@html}, no card-layouts.js builders, and -- class names (#108)', () => {

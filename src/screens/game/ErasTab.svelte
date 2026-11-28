@@ -7,6 +7,7 @@
 	 * @typedef {Object} ErasTabOwnProps
 	 * @property {string} title - The translated heading
 	 * @property {EraSlotView[]} slots - The player's four era slots
+	 * @property {{seat: import('../../lib/ui.js').Seat, name:string} | null} [ally] - The active Alliance partner.
 	 * @property {number | null} [selected=null] - The selected slot; bindable
 	 */
 
@@ -21,38 +22,36 @@
 
 <script>
 	import { defaultEra } from '../../lib/area/income.js';
-	import {
-		heldPlotCard,
-		placingPiece,
-	} from '../../lib/area/placement-targets.js';
+	import { placingPiece } from '../../lib/area/placement-targets.js';
 	import { CARD_SIZES } from '../../lib/cards/card-sizes.js';
 	import { tapestryCardData } from '../../lib/cards/game-cards.js';
 	import EraSlots from '../../lib/components/player/EraSlots.svelte';
 	import LandmarkShape from '../../lib/components/player/LandmarkShape.svelte';
-	import PlotCardGrid from '../../lib/components/player/PlotCardGrid.svelte';
 	import ScaledCard from '../../lib/components/player/ScaledCard.svelte';
 	import TapestryCard from '../../lib/components/player/TapestryCard.svelte';
 	import TapestryCardBack from '../../lib/components/player/TapestryCardBack.svelte';
 
 	/** @type {ErasTabProps} */
-	let { title, slots, selected = $bindable(null), ...attr } = $props();
+	let {
+		title,
+		slots,
+		ally = null,
+		selected = $bindable(null),
+		...attr
+	} = $props();
 
 	let shownEra = $derived(selected ?? defaultEra(slots));
 	let selectedSlot = $derived(
 		slots.find((slot) => slot.era === shownEra) ?? null
 	);
 	/** A plot card's squares with its pieces, or the landmarks Space Race or Trade Routes hold (#184). */
-	let plot = $derived(
-		selectedSlot?.id
-			? heldPlotCard(selectedSlot.id, selectedSlot.held)
-			: null
-	);
+
 	let landmarks = $derived(
-		plot
-			? []
-			: (selectedSlot?.held ?? []).flatMap((piece) =>
-					'landmark' in piece ? [placingPiece(piece.landmark)] : []
-				)
+		(selectedSlot?.held ?? []).flatMap((piece) =>
+			'landmark' in piece && !('row' in piece)
+				? [placingPiece(piece.landmark)]
+				: []
+		)
 	);
 </script>
 
@@ -65,13 +64,13 @@
 			<ScaledCard
 				scale={0.6}
 				{...CARD_SIZES.tapestry}>
-				<TapestryCard data={tapestryCardData(selectedSlot.id)} />
+				<TapestryCard
+					data={tapestryCardData(selectedSlot.id)}
+					held={selectedSlot.held}
+					storedSpace={selectedSlot.storedSpace}
+					ally={selectedSlot.active ? ally : null} />
 			</ScaledCard>
-			{#if plot}
-				<PlotCardGrid
-					card={plot}
-					plotSize={30} />
-			{:else if landmarks.length}
+			{#if landmarks.length}
 				<div class="rg-eras-tab--landmarks">
 					{#each landmarks as landmark, index (index)}
 						<LandmarkShape

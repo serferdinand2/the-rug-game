@@ -1,6 +1,7 @@
 // The engine's public entry: what the server and the app import.
 export {
 	createGame,
+	checkBotOptions,
 	checkOptions,
 	EXPANSIONS_BUILT,
 	VARIANTS,

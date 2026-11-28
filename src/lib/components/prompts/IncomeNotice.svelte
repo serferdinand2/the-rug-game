@@ -5,7 +5,7 @@
 	 * @typedef {Object} IncomeNoticeOwnProps
 	 * @property {string} [title='Era I begins'] - The panel's title
 	 * @property {string} [lead='Every player’s first turn is an income turn, so the game took yours for you.'] - Why nobody was asked
-	 * @property {{ coin: number, worker: number, food: number, culture: number }} resources - The viewer's resources, one chip for each above 0
+	 * @property {{ coin: number, worker: number, food: number, culture: number }} resources - The viewer's resources, one icon and amount for each above 0
 	 * @property {string} holdings - The words after "You start with", such as '1 coin, 1 food and 1 tapestry card'
 	 * @property {string} [next='From now on, each turn you either advance on a track or take income.'] - What every later turn offers
 	 * @property {string} [confirmLabel='Got it'] - The closing button's text
@@ -26,7 +26,7 @@
 
 <script>
 	import DecisionPanel from './DecisionPanel.svelte';
-	import ResourceChip from '../player/ResourceChip.svelte';
+	import ResourceIcon from '../ui/ResourceIcon.svelte';
 	import { ComponentEvent } from '../../component-event.js';
 	import { RESOURCE_ORDER } from '../../ui.js';
 
@@ -42,7 +42,7 @@
 		...attr
 	} = $props();
 
-	let chips = $derived(RESOURCE_ORDER.filter((id) => resources[id] > 0));
+	let gained = $derived(RESOURCE_ORDER.filter((id) => resources[id] > 0));
 
 	/**
 	 * @param {ComponentEvent} event
@@ -68,13 +68,13 @@
 		<p class="rg-income-notice--lead">{lead}</p>
 		<div class="rg-income-notice--holdings">
 			<span class="rg-income-notice--label">You start with</span>
-			{#if chips.length}
-				<span class="rg-income-notice--chips">
-					{#each chips as id (id)}
-						<ResourceChip
-							class="rg-income-notice--resource"
-							resource={id}
-							count={resources[id]} />
+			{#if gained.length}
+				<span class="rg-income-notice--resources" aria-hidden="true">
+					{#each gained as id (id)}
+						<span class="rg-income-notice--resource">
+							<ResourceIcon symbol={id} size="medium" decorative />
+							<b>{resources[id]}</b>
+						</span>
 					{/each}
 				</span>
 			{/if}
@@ -115,14 +115,19 @@
 		text-transform: uppercase;
 	}
 
-	.rg-income-notice--chips {
+	.rg-income-notice--resources {
 		display: flex;
 		flex-wrap: wrap;
-		gap: var(--space-4);
+		gap: var(--space-3) var(--space-7);
 	}
 
-	.rg-income-notice--chips :global(.rg-income-notice--resource) {
-		background: transparent;
+	.rg-income-notice--resource {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--space-2);
+		color: var(--gold);
+		font-size: var(--font-size-base);
+		line-height: var(--leading-none);
 	}
 
 	.rg-income-notice--words {
