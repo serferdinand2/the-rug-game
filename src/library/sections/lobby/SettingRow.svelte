@@ -127,4 +127,98 @@
 				bind:value={tapestryDraft} />
 		</SettingRow>
 	</Example>
+	<Example
+		label="Workbench · disabled settings"
+		surface="chrome">
+		<div
+			class="comparison"
+			aria-label="Disabled settings comparison">
+			<section>
+				<h3>Current</h3>
+				<SettingRow label="Rules"
+					><Segmented
+						label="Current rules"
+						options={[
+							{ value: 'current', label: 'Current rules' },
+							{ value: 'original', label: 'Original 2019' },
+						]}
+						value="current"
+						disabled
+						title="Only the host changes the table." /></SettingRow>
+			</section>
+			<section>
+				<h3>Proposed</h3>
+				<SettingRow label="Rules"
+					><Segmented
+						label="Proposed rules"
+						options={[
+							{ value: 'current', label: 'Current rules' },
+							{ value: 'original', label: 'Original 2019' },
+						]}
+						value="current"
+						disabled
+						title="Only the host changes the table." /></SettingRow>
+				<p class="reason">Only the host changes the table.</p>
+			</section>
+			<section>
+				<h3>Current · mode</h3>
+				<SettingRow label="Mode"
+					><Segmented
+						label="Current mode"
+						options={[
+							{ value: 'online', label: 'Online' },
+							{ value: 'hotseat', label: 'Local' },
+						]}
+						value="online"
+						disabled
+						title="The mode changes only while you are alone at the table." /></SettingRow>
+			</section>
+			<section>
+				<h3>Proposed · mode</h3>
+				<SettingRow label="Mode"
+					><Segmented
+						label="Proposed mode"
+						options={[
+							{ value: 'online', label: 'Online' },
+							{ value: 'hotseat', label: 'Local' },
+						]}
+						value="online"
+						disabled
+						title="The mode changes only while you are alone at the table." /></SettingRow>
+				<p class="reason">
+					The mode changes only while you are alone at the table.
+				</p>
+			</section>
+		</div>
+	</Example>
 </Section>
+
+<style>
+	.comparison {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: var(--space-8);
+		width: min(100%, 1000px);
+	}
+	.comparison section {
+		min-width: 0;
+		padding: var(--space-5);
+		background: var(--chrome);
+	}
+	.comparison h3 {
+		margin: 0 0 var(--space-6);
+		color: var(--gold);
+		font-size: var(--font-size-base);
+	}
+	.reason {
+		margin: var(--space-3) 0 0;
+		color: var(--muted);
+		font-size: var(--font-size-xs);
+		text-align: right;
+	}
+	@media (max-width: 800px) {
+		.comparison {
+			grid-template-columns: 1fr;
+		}
+	}
+</style>

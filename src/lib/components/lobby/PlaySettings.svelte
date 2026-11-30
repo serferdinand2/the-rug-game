@@ -7,6 +7,7 @@
 	 * @property {number} timer - The table's timer, in minutes
 	 * @property {boolean} undo - Whether the table allows undo
 	 * @property {boolean} [disabled=false] - Shown but not choosable, for a player who doesn't host
+	 * @property {string} [reason] - Visible explanation for locked controls
 	 * @property {string} [title] - Each row's tooltip, saying why the settings are disabled
 	 * @property {Function} [onPlaySettingsChange] - Callback fired with { timer } (minutes) or { undo } (a boolean) after a choice
 	 */
@@ -39,6 +40,7 @@
 		undo,
 		disabled = false,
 		title,
+		reason,
 		onPlaySettingsChange,
 		...attr
 	} = $props();
@@ -76,7 +78,8 @@
 	class="rg-play-settings {attr.class ? attr.class : ''}">
 	<SettingRow
 		label="Turn timer"
-		{title}>
+		{title}
+		{reason}>
 		<Segmented
 			label="Turn timer"
 			options={timerChoices(timers)}
@@ -86,7 +89,8 @@
 	</SettingRow>
 	<SettingRow
 		label="Undo rules"
-		{title}>
+		{title}
+		{reason}>
 		<Segmented
 			label="Undo rules"
 			options={[...UNDO_CHOICES]}
