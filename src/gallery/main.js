@@ -1,6 +1,7 @@
 // Mount the public catalog-driven card gallery with the game's interface styles, in the card theme chosen in the game.
 import { mount } from 'svelte';
 import Gallery from './Gallery.svelte';
+import LobbySettingsWorkbench from './LobbySettingsWorkbench.svelte';
 import CardDesignGuide from './CardDesignGuide.svelte';
 import CardWorkbench from './CardWorkbench.svelte';
 import { CARD_THEME, darkCardsSaved } from '../lib/card-theme.js';
@@ -27,11 +28,13 @@ window.addEventListener('storage', (event) => {
 });
 
 mount(
-	new URLSearchParams(location.search).has('workbench')
-		? new URLSearchParams(location.search).has('guide')
-			? CardDesignGuide
-			: CardWorkbench
-		: Gallery,
+	new URLSearchParams(location.search).has('lobby-settings')
+		? LobbySettingsWorkbench
+		: new URLSearchParams(location.search).has('workbench')
+			? new URLSearchParams(location.search).has('guide')
+				? CardDesignGuide
+				: CardWorkbench
+			: Gallery,
 	{
 		target: /** @type {HTMLElement} */ (document.getElementById('app')),
 	}

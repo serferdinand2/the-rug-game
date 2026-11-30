@@ -296,6 +296,9 @@
 							onSegmentedChange={modeChangeHandler} />
 					{/key}
 				</div>
+				{#if modeLocked}<p class="rg-lobby--mode-reason">
+						{modeLocked}
+					</p>{/if}
 				<div class="rg-lobby--code-line">
 					{#if online}
 						<TableCode
@@ -427,7 +430,8 @@
 					<div class="rg-lobby--column">
 						<SettingRow
 							label="Rules"
-							title={lockedTitle}>
+							title={lockedTitle}
+							reason={lockedTitle}>
 							<Segmented
 								label="Rules"
 								options={rulesChoices(config?.versions)}
@@ -435,7 +439,11 @@
 								disabled={!hosting}
 								onSegmentedChange={rulesChangeHandler} />
 						</SettingRow>
-						<SettingRow label="Expansions">
+						<SettingRow
+							label="Expansions"
+							reason={config?.expansions?.length
+								? lockedTitle
+								: undefined}>
 							{#if (config?.expansions ?? []).length === 0}
 								<span class="rg-lobby--muted"
 									>Base game only for now</span>
@@ -457,6 +465,7 @@
 							undo={room.undo}
 							disabled={!hosting}
 							title={lockedTitle}
+							reason={lockedTitle}
 							onPlaySettingsChange={playSettingsChangeHandler} />
 					</div>
 					<div class="rg-lobby--column">
@@ -464,6 +473,7 @@
 							<SettingRow
 								label={variant.label}
 								title={variant.reason ?? variant.name}
+								reason={variant.reason ?? lockedTitle}
 								divided={index < variants.length - 1}>
 								<Segmented
 									label={variant.name}
@@ -576,6 +586,11 @@
 		font-weight: var(--weight-bold);
 	}
 
+	.rg-lobby--mode-reason {
+		margin: var(--space-3) 0 0;
+		font-size: var(--font-size-xs);
+		text-align: right;
+	}
 	.rg-lobby--code-line {
 		display: flex;
 		flex: 1;

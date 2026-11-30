@@ -4,6 +4,7 @@
 	 * Properties of the SettingRow component itself.
 	 * @typedef {Object} SettingRowOwnProps
 	 * @property {string} label - The setting's title, such as 'Rules'
+	 * @property {string | null} [reason] - Visible explanation for a locked setting
 	 * @property {boolean} [divided=false] - A soft rule under the row, as between the lobby's variants (#98)
 	 * @property {import('svelte').Snippet} [children] - The choices, usually a Segmented
 	 */
@@ -21,7 +22,7 @@
 
 <script>
 	/** @type {SettingRowProps} */
-	let { label, divided = false, children, ...attr } = $props();
+	let { label, divided = false, reason, children, ...attr } = $props();
 </script>
 
 <div
@@ -35,9 +36,17 @@
 	<div class="rg-setting-row--choices">
 		{@render children?.()}
 	</div>
+	{#if reason}<p class="rg-setting-row--reason">{reason}</p>{/if}
 </div>
 
 <style>
+	.rg-setting-row--reason {
+		grid-column: 1 / -1;
+		margin: 0;
+		color: var(--text);
+		font-size: var(--font-size-xs);
+		text-align: right;
+	}
 	.rg-setting-row {
 		display: grid;
 		grid-template-columns: auto minmax(18px, 1fr) auto;
